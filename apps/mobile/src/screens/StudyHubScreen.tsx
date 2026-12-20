@@ -368,9 +368,9 @@ export function StudyHubScreen({ dark, refreshKey, onChanged }: Props) {
 
       {section === 'print' && (
         <View style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border, gap: 10 }]}>
-          <Text style={[styles.cardTitle, { color: palette.text }]}>Print Estimate (Illustrative)</Text>
-          <Text style={{ fontSize: 11, color: '#525252' }}>
-            B&amp;W double-sided + wire spiral estimate only. No live print checkout or document upload happens here.
+          <Text style={[styles.cardTitle, { color: palette.text }]}>Print Sheet Calculator</Text>
+          <Text style={{ fontSize: 11, color: palette.textSubtle }}>
+            Double-sided sheet count only. No payment or document upload happens here.
           </Text>
           <View style={styles.rowGap}>
             <TextInput
@@ -388,11 +388,11 @@ export function StudyHubScreen({ dark, refreshKey, onChanged }: Props) {
               style={[styles.input, { flex: 1, color: palette.text, borderColor: palette.border }]}
             />
           </View>
-          <Text style={{ color: '#111111', fontSize: 22, fontWeight: '800' }}>
-            Est. ₹{printQuote.totalEstimate.toFixed(2)}
+          <Text style={{ color: palette.text, fontSize: 22, fontWeight: '800' }}>
+            {printQuote.totalSheets} total sheets
           </Text>
           <Text style={{ fontSize: 12, color: palette.textMuted }}>
-            {printQuote.totalSheets} total sheets · Delivery: {printQuote.deliveryFee === 0 ? 'Free' : `₹${printQuote.deliveryFee}`}
+            {printQuote.sheetsPerCopy} sheets per copy · {printQuote.totalPagesPrinted} pages printed
           </Text>
         </View>
       )}
