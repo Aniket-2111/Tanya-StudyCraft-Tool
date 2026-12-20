@@ -17,7 +17,7 @@ export default function SupportPage() {
           <ShieldCheck className="mr-1.5 inline h-4 w-4" />
           No payment SDKs or donation trackers are bundled automatically. All core features remain free regardless of support.
         </div>
-        <Link href="/download" className="sc-btn-primary">Get the Android App</Link>
+        <Link href="/flow" className="sc-btn-primary">Open FLOW Studio</Link>
       </div>
     </div>
   );

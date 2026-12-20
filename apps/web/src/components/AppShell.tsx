@@ -21,7 +21,6 @@ import {
   Settings,
   Share2,
   ShieldCheck,
-  Smartphone,
   Sun,
   Timer,
   User,
@@ -60,7 +59,6 @@ const NAV_ITEMS: NavEntry[] = [
   { href: '/shared', key: 'shared', icon: Share2, group: 'collab' },
   { href: '/tools', key: 'tools', icon: Wrench, group: 'collab' },
   // System & help
-  { href: '/download', label: 'Android App', icon: Smartphone, group: 'system' },
   { href: '/help', label: 'Help & Guide', icon: HelpCircle, group: 'system' },
   { href: '/settings', key: 'settings', icon: Settings, group: 'system' },
   { href: '/privacy', key: 'privacy', icon: ShieldCheck, group: 'system' },
@@ -221,7 +219,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Link href="/privacy" className="hover:text-neutral-950 dark:hover:text-white">Privacy</Link>
               <Link href="/terms" className="hover:text-neutral-950 dark:hover:text-white">Terms</Link>
               <Link href="/contact" className="hover:text-neutral-950 dark:hover:text-white">Contact</Link>
-              <Link href="/download" className="hover:text-neutral-950 dark:hover:text-white">Android App</Link>
             </div>
           </div>
         </footer>
