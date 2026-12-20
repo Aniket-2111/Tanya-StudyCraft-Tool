@@ -479,8 +479,7 @@ export default function FlowStudioPage() {
         const verify = await inspectPdf(result.bytes);
         downloadBytes(result.bytes, outName, 'application/pdf');
         setLastExport({ name: outName, sheets: verify.pageCount });
-        clearWorkspace();
-        toast(`Downloaded "${outName}" (${verify.pageCount} sheet(s)). Ready for your next PDF!`, 'success');
+        toast(`Downloaded "${outName}" (${verify.pageCount} sheet(s)). Keep editing or click Add PDF(s) / Clear!`, 'success');
       } else {
         const renderedImages: Array<{ bytes: Uint8Array; mimeType: 'image/jpeg' }> = [];
         for (let i = 0; i < targets.length; i++) {
@@ -515,8 +514,7 @@ export default function FlowStudioPage() {
         const verify = await inspectPdf(result.bytes);
         downloadBytes(result.bytes, outName, 'application/pdf');
         setLastExport({ name: outName, sheets: verify.pageCount });
-        clearWorkspace();
-        toast(`Downloaded "${outName}" (${verify.pageCount} sheet(s)). Ready for your next PDF!`, 'success');
+        toast(`Downloaded "${outName}" (${verify.pageCount} sheet(s)). Keep editing or click Add PDF(s) / Clear!`, 'success');
       }
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Export failed.', 'error');
