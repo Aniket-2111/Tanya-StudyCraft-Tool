@@ -1,3 +1,8 @@
+export * from './filters';
+export * from './imposition';
+export * from './editing';
+export * from './print';
+
 import { PDFDocument, StandardFonts, degrees, rgb } from 'pdf-lib';
 
 export interface PdfInspectionResult {

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.0 — 2026-12-20
+
+### Added
+- Product research suite (`docs/research/01-product-reference.md` through `09-unknowns-and-limitations.md`) following strict legal/compliance boundaries and evidence classification.
+- Expanded `@studycraft/pdf-engine` with `filters.ts` (dark-slide auto-detection, blank-page detection, invert, white-background, grayscale, B&W threshold, brightness, contrast, sharpness, background clearing), `imposition.ts` (1, 2, 4, 6, 8, 10, 12, 16 + custom rows×cols N-up vector & raster engines with binding gutter & page numbers), `editing.ts` (page numbers, crop, margins, blank page insertion), and `print.ts` (configurable Print Studio estimator & PIN validation).
+- Full **FLOW Studio** (`/flow`) with drag-and-drop multi-PDF input, lazy thumbnails, drag-reorder, select/invert/rotate/delete, filter presets & sliders, before/after & side-by-side preview, sheet preview, progress bar, cancel control, and explicit rasterisation disclosure.
+- **PDF Tools directory** (`/tools-pdf`) and **18 dedicated static tool pages** (`/tools-pdf/*`).
+- **Print Studio** (`/print`) with separate privacy-exception notice, transparent illustrative estimator, PIN format validation, consent gate, and downloadable JSON/TXT/WhatsApp order handoff (no fake checkout).
+- Informational & legal pages: `/pricing`, `/terms`, `/faq`, `/contact`, `/support`, and `/download`.
+- Upgraded Android app (`apps/mobile`) with native `pdf-lib` vector FLOW (1–16 up), quick PDF tools (merge, rotate, page numbers, margins, blank page), and print estimator.
+- Sample PDF fixture generator (`scripts/generate-sample-pdfs.mjs`) and comprehensive unit tests (`flow-and-tools.test.ts`).
+
 ## 1.0.0 — 2026-12-20
 
 ### Added

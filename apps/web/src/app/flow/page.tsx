@@ -1,0 +1,829 @@
+'use client';
+
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AlertTriangle,
+  CheckSquare,
+  Download,
+  Eye,
+  FlipHorizontal2,
+  Grid2x2,
+  Layers,
+  Loader2,
+  RotateCw,
+  ShieldCheck,
+  SlidersHorizontal,
+  Square,
+  Trash2,
+  Upload,
+  XCircle,
+} from 'lucide-react';
+import { createId, formatBytes } from '@studycraft/shared';
+import { hasPdfMagicBytes, validatePdfFile } from '@studycraft/validation';
+import {
+  DEFAULT_FLOW_FILTERS,
+  DEFAULT_FLOW_LAYOUT,
+  FLOW_FILTER_PRESETS,
+  hasActiveFilters,
+  imposeRasterImagesNUp,
+  imposeVectorPagesNUp,
+  resolveGridForNUp,
+  type FlowFilterSettings,
+  type FlowLayoutConfig,
+  type NUpOption,
+  type OrientationMode,
+  type PaperSizeId,
+} from '@studycraft/pdf-engine';
+import {
+  canvasToBytes,
+  loadPdfProxy,
+  releaseCanvas,
+  renderPdfPageToCanvas,
+} from '@/lib/pdf-browser';
+import { downloadBytes, readFileAsUint8Array } from '@/lib/client-files';
+import { useStudyCraft } from '@/components/StudyCraftProvider';
+
+type PdfDocProxy = Awaited<ReturnType<typeof loadPdfProxy>>;
+
+interface SourceDoc {
+  id: string;
+  name: string;
+  bytes: Uint8Array;
+  pageCount: number;
+  proxy: PdfDocProxy;
+}
+
+interface FlowPageItem {
+  id: string;
+  sourceId: string;
+  sourceName: string;
+  pageIndex: number; // 0-based
+  rotation: number; // 0 | 90 | 180 | 270
+  selected: boolean;
+  thumbUrl?: string;
+}
+
+const N_UP_CHOICES: NUpOption[] = [1, 2, 4, 6, 8, 10, 12, 16];
+
+export default function FlowStudioPage() {
+  const { toast } = useStudyCraft();
+  const [sources, setSources] = useState<SourceDoc[]>([]);
+  const [pages, setPages] = useState<FlowPageItem[]>([]);
+  const [activePageId, setActivePageId] = useState<string | null>(null);
+  const [dragIdx, setDragIdx] = useState<number | null>(null);
+  const [dragOver, setDragOver] = useState(false);
+
+  const [filters, setFilters] = useState<FlowFilterSettings>({ ...DEFAULT_FLOW_FILTERS });
+  const [layout, setLayout] = useState<FlowLayoutConfig>({ ...DEFAULT_FLOW_LAYOUT });
+  const [useCustomGrid, setUseCustomGrid] = useState(false);
+  const [customRows, setCustomRows] = useState(2);
+  const [customCols, setCustomCols] = useState(3);
+  const [customW, setCustomW] = useState(210);
+  const [customH, setCustomH] = useState(297);
+  const [dpiScale, setDpiScale] = useState<number>(1.5); // 1.0=72, 1.5=108, 2.0=144 DPI
+
+  const [panel, setPanel] = useState<'pages' | 'filters' | 'layout'>('pages');
+  const [previewMode, setPreviewMode] = useState<'side-by-side' | 'after' | 'before' | 'sheet'>('side-by-side');
+  const [beforeUrl, setBeforeUrl] = useState('');
+  const [afterUrl, setAfterUrl] = useState('');
+  const [previewDarkDetected, setPreviewDarkDetected] = useState(false);
+
+  const [processing, setProcessing] = useState(false);
+  const [progress, setProgress] = useState({ current: 0, total: 0, stage: '' });
+  const cancelRef = useRef(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const filtersActive = hasActiveFilters(filters);
+  const activeItem = pages.find((p) => p.id === activePageId) ?? pages[0] ?? null;
+  const selectedPages = useMemo(() => pages.filter((p) => p.selected), [pages]);
+
+  const effectiveLayout = useMemo<FlowLayoutConfig>(
+    () => ({
+      ...layout,
+      customGrid: useCustomGrid ? { rows: customRows, cols: customCols } : null,
+      customPaperMm: layout.paperSize === 'custom' ? { width: customW, height: customH } : undefined,
+    }),
+    [layout, useCustomGrid, customRows, customCols, customW, customH]
+  );
+
+  const grid = useMemo(
+    () =>
+      resolveGridForNUp(
+        effectiveLayout.nUp,
+        effectiveLayout.orientation,
+        effectiveLayout.customGrid ?? undefined
+      ),
+    [effectiveLayout]
+  );
+
+  const sheetCount = Math.ceil(
+    (selectedPages.length || pages.length) / Math.max(1, grid.rows * grid.cols)
+  );
+
+  // Add one or more PDF files locally
+  const ingestFiles = async (fileList: FileList | File[]) => {
+    const files = Array.from(fileList);
+    if (files.length === 0) return;
+
+    const addedSources: SourceDoc[] = [];
+    const addedPages: FlowPageItem[] = [];
+
+    for (const file of files) {
+      const check = validatePdfFile({ name: file.name, size: file.size, type: file.type });
+      if (!check.valid) {
+        toast(`${file.name}: ${check.error}`, 'error');
+        continue;
+      }
+      try {
+        const bytes = await readFileAsUint8Array(file);
+        if (!hasPdfMagicBytes(bytes)) {
+          toast(`${file.name}: Invalid PDF file header.`, 'error');
+          continue;
+        }
+        const proxy = await loadPdfProxy(bytes);
+        const srcId = createId('src');
+        addedSources.push({ id: srcId, name: file.name, bytes, pageCount: proxy.numPages, proxy });
+
+        for (let i = 0; i < proxy.numPages; i++) {
+          addedPages.push({
+            id: createId('fp'),
+            sourceId: srcId,
+            sourceName: file.name,
+            pageIndex: i,
+            rotation: 0,
+            selected: true,
+          });
+        }
+        toast(`Loaded ${file.name} (${proxy.numPages} pages, ${formatBytes(bytes.byteLength)})`, 'success');
+      } catch (err) {
+        toast(
+          `Failed to load ${file.name}: ${err instanceof Error ? err.message : 'corrupted or encrypted PDF'}`,
+          'error'
+        );
+      }
+    }
+
+    if (addedSources.length > 0) {
+      setSources((prev) => [...prev, ...addedSources]);
+      setPages((prev) => {
+        const next = [...prev, ...addedPages];
+        if (!activePageId && next.length > 0) setActivePageId(next[0].id);
+        return next;
+      });
+    }
+  };
+
+  // Lazy-generate low-res thumbnails on demand (caps batch to avoid UI freeze)
+  useEffect(() => {
+    let cancelled = false;
+    const missing = pages.filter((p) => !p.thumbUrl).slice(0, 24);
+    if (missing.length === 0) return;
+
+    (async () => {
+      for (const item of missing) {
+        if (cancelled) break;
+        const src = sources.find((s) => s.id === item.sourceId);
+        if (!src) continue;
+        try {
+          const rendered = await renderPdfPageToCanvas(src.proxy, item.pageIndex + 1, {
+            scale: 0.25,
+            rotationDelta: item.rotation,
+          });
+          releaseCanvas(rendered.canvas);
+          if (!cancelled) {
+            setPages((prev) =>
+              prev.map((p) => (p.id === item.id ? { ...p, thumbUrl: rendered.dataUrl } : p))
+            );
+          }
+        } catch {
+          // Ignore individual thumbnail failure
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [pages, sources]);
+
+  // Live Before/After preview of the active page
+  useEffect(() => {
+    if (!activeItem) {
+      setBeforeUrl('');
+      setAfterUrl('');
+      return;
+    }
+    const src = sources.find((s) => s.id === activeItem.sourceId);
+    if (!src) return;
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        const raw = await renderPdfPageToCanvas(src.proxy, activeItem.pageIndex + 1, {
+          scale: 0.75,
+          rotationDelta: activeItem.rotation,
+        });
+        releaseCanvas(raw.canvas);
+        if (cancelled) return;
+        setBeforeUrl(raw.dataUrl);
+        setPreviewDarkDetected(raw.isDarkSlide);
+
+        if (filtersActive) {
+          const filt = await renderPdfPageToCanvas(src.proxy, activeItem.pageIndex + 1, {
+            scale: 0.75,
+            rotationDelta: activeItem.rotation,
+            filters,
+          });
+          releaseCanvas(filt.canvas);
+          if (!cancelled) setAfterUrl(filt.dataUrl);
+        } else {
+          setAfterUrl(raw.dataUrl);
+        }
+      } catch {
+        // Ignore preview cancellation
+      }
+    }, 120);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [activeItem, sources, filters, filtersActive]);
+
+  const handleSelectAll = (val: boolean) => {
+    setPages((prev) => prev.map((p) => ({ ...p, selected: val })));
+  };
+
+  const handleInvertSelection = () => {
+    setPages((prev) => prev.map((p) => ({ ...p, selected: !p.selected })));
+  };
+
+  const handleRemoveSelected = () => {
+    const keep = pages.filter((p) => !p.selected);
+    if (keep.length === 0) {
+      toast('Keep at least one page in the workspace.', 'error');
+      return;
+    }
+    setPages(keep);
+    if (!keep.some((p) => p.id === activePageId)) setActivePageId(keep[0].id);
+    toast('Removed selected pages from workspace (original PDF untouched).', 'info');
+  };
+
+  const handleRotateSelected = (delta: number) => {
+    setPages((prev) =>
+      prev.map((p) =>
+        p.selected
+          ? { ...p, rotation: (p.rotation + delta + 360) % 360, thumbUrl: undefined }
+          : p
+      )
+    );
+  };
+
+  const handleDropReorder = (targetIdx: number) => {
+    if (dragIdx === null || dragIdx === targetIdx) return;
+    setPages((prev) => {
+      const next = [...prev];
+      const [moved] = next.splice(dragIdx, 1);
+      next.splice(targetIdx, 0, moved);
+      return next;
+    });
+    setDragIdx(null);
+  };
+
+  const clearWorkspace = () => {
+    setSources([]);
+    setPages([]);
+    setActivePageId(null);
+    setBeforeUrl('');
+    setAfterUrl('');
+  };
+
+  const handleExport = async () => {
+    const targets = selectedPages.length > 0 ? selectedPages : pages;
+    if (targets.length === 0) {
+      toast('Upload a PDF first.', 'error');
+      return;
+    }
+
+    cancelRef.current = false;
+    setProcessing(true);
+
+    try {
+      if (!filtersActive) {
+        setProgress({ current: 1, total: 2, stage: 'Composing vector-preserving PDF...' });
+        const result = await imposeVectorPagesNUp(
+          sources.map((s) => s.bytes),
+          targets.map((item) => ({
+            pdfBytes: sources.find((s) => s.id === item.sourceId)!.bytes,
+            pageIndex: item.pageIndex,
+            extraRotation: item.rotation,
+          })),
+          effectiveLayout
+        );
+        downloadBytes(result.bytes, `studycraft-flow-${effectiveLayout.nUp}up.pdf`, 'application/pdf');
+        toast(`Exported ${result.sheetCount} vector sheet(s) locally!`, 'success');
+      } else {
+        const renderedImages: Array<{ bytes: Uint8Array; mimeType: 'image/jpeg' }> = [];
+        for (let i = 0; i < targets.length; i++) {
+          if (cancelRef.current) {
+            toast('Export cancelled.', 'info');
+            return;
+          }
+          const item = targets[i];
+          const src = sources.find((s) => s.id === item.sourceId)!;
+          setProgress({
+            current: i + 1,
+            total: targets.length,
+            stage: `Filtering page ${i + 1} of ${targets.length} (local raster pipeline)...`,
+          });
+          const res = await renderPdfPageToCanvas(src.proxy, item.pageIndex + 1, {
+            scale: dpiScale,
+            rotationDelta: item.rotation,
+            filters,
+          });
+          const jpgBytes = await canvasToBytes(res.canvas, 'image/jpeg', 0.88);
+          releaseCanvas(res.canvas);
+          renderedImages.push({ bytes: jpgBytes, mimeType: 'image/jpeg' });
+        }
+
+        setProgress({ current: targets.length, total: targets.length, stage: 'Packing sheets...' });
+        const result = await imposeRasterImagesNUp(renderedImages, effectiveLayout);
+        downloadBytes(result.bytes, `studycraft-flow-filtered-${effectiveLayout.nUp}up.pdf`, 'application/pdf');
+        toast(`Exported ${result.sheetCount} filtered sheet(s) locally!`, 'success');
+      }
+    } catch (err) {
+      toast(err instanceof Error ? err.message : 'Export failed.', 'error');
+    } finally {
+      setProcessing(false);
+      setProgress({ current: 0, total: 0, stage: '' });
+    }
+  };
+
+  const firstSheetItems = (selectedPages.length > 0 ? selectedPages : pages).slice(0, grid.rows * grid.cols);
+
+  return (
+    <div className="mx-auto max-w-7xl space-y-5 animate-fade-in">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span className="sc-badge bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            100% On-Device Processing • Zero Uploads
+          </span>
+          <h1 className="mt-1.5 text-2xl font-bold tracking-tight sm:text-3xl">FLOW Studio</h1>
+          <p className="text-sm text-slate-500">
+            Turn dark lecture slides and multi-PDF notes into crisp, print-ready N-up sheets entirely in your browser.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".pdf,application/pdf"
+            multiple
+            className="hidden"
+            onChange={(e) => {
+              if (e.target.files) ingestFiles(e.target.files);
+              e.target.value = '';
+            }}
+          />
+          <button type="button" onClick={() => fileInputRef.current?.click()} className="sc-btn-secondary">
+            <Upload className="h-4 w-4" />
+            Add PDF(s)
+          </button>
+          {pages.length > 0 && (
+            <button type="button" onClick={clearWorkspace} className="sc-btn-secondary text-rose-600 dark:text-rose-400">
+              Clear
+            </button>
+          )}
+          <button type="button" disabled={processing || pages.length === 0} onClick={handleExport} className="sc-btn-primary">
+            {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+            Export PDF ({sheetCount} {sheetCount === 1 ? 'sheet' : 'sheets'})
+          </button>
+        </div>
+      </div>
+
+      {/* Progress / Cancel Bar */}
+      {processing && (
+        <div className="sc-card flex flex-wrap items-center justify-between gap-3 border-indigo-200 bg-indigo-50/70 p-4 dark:border-indigo-900 dark:bg-indigo-950/30">
+          <div className="flex-1 min-w-[200px]">
+            <p className="text-xs font-semibold text-indigo-900 dark:text-indigo-200">{progress.stage}</p>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-indigo-100 dark:bg-indigo-900">
+              <div
+                className="h-full bg-indigo-600 transition-all"
+                style={{ width: `${progress.total ? Math.round((progress.current / progress.total) * 100) : 25}%` }}
+              />
+            </div>
+          </div>
+          <button type="button" onClick={() => { cancelRef.current = true; }} className="sc-btn-danger py-1.5 text-xs">
+            <XCircle className="h-4 w-4" /> Cancel
+          </button>
+        </div>
+      )}
+
+      {/* Rasterisation disclosure */}
+      {filtersActive && (
+        <div className="sc-card flex items-start gap-2.5 border-amber-200 bg-amber-50/70 px-4 py-3 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+          <p>
+            <strong>Rasterisation active:</strong> Pixel filters (invert, dark-slide cleanup, B&W, brightness, contrast, sharpness, background clear) render pages as high-DPI images before packing. Turn all filters off (&ldquo;Original (Vector)&rdquo;) to preserve selectable vector text.
+          </p>
+        </div>
+      )}
+
+      {/* Dropzone when empty */}
+      {pages.length === 0 ? (
+        <div
+          onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+          onDragLeave={() => setDragOver(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragOver(false);
+            if (e.dataTransfer.files) ingestFiles(e.dataTransfer.files);
+          }}
+          className={`sc-card flex min-h-[340px] flex-col items-center justify-center border-2 border-dashed p-10 text-center transition ${
+            dragOver
+              ? 'border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/30'
+              : 'border-slate-300 dark:border-slate-700'
+          }`}
+        >
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
+            <Layers className="h-7 w-7" />
+          </div>
+          <h2 className="mt-4 text-lg font-bold">Drop one or more PDFs here</h2>
+          <p className="mt-1 max-w-md text-sm text-slate-500">
+            Merge multiple lecture decks, remove unwanted slides, convert dark backgrounds to white, and pack 1–16 slides per A4 sheet — locally on your device.
+          </p>
+          <button type="button" onClick={() => fileInputRef.current?.click()} className="sc-btn-primary mt-5">
+            <Upload className="h-4 w-4" /> Select PDF Files
+          </button>
+        </div>
+      ) : (
+        <div className="grid gap-4 lg:grid-cols-12">
+          {/* Controls Column */}
+          <div className="sc-card flex flex-col gap-4 p-4 lg:col-span-4">
+            <div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+              {[
+                { id: 'pages', label: 'Pages', icon: Layers },
+                { id: 'filters', label: 'Filters', icon: SlidersHorizontal },
+                { id: 'layout', label: 'Layout', icon: Grid2x2 },
+              ].map((t) => {
+                const Icon = t.icon;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setPanel(t.id as 'pages' | 'filters' | 'layout')}
+                    className={`inline-flex items-center justify-center gap-1 rounded-lg py-1.5 text-xs font-semibold transition ${
+                      panel === t.id
+                        ? 'bg-white text-indigo-600 shadow-sm dark:bg-slate-900 dark:text-indigo-400'
+                        : 'text-slate-500'
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" /> {t.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {panel === 'pages' && (
+              <div className="space-y-3">
+                <div className="flex flex-wrap gap-1.5">
+                  <button type="button" onClick={() => handleSelectAll(true)} className="sc-btn-secondary py-1 px-2 text-xs">
+                    <CheckSquare className="h-3.5 w-3.5" /> All
+                  </button>
+                  <button type="button" onClick={() => handleSelectAll(false)} className="sc-btn-secondary py-1 px-2 text-xs">
+                    <Square className="h-3.5 w-3.5" /> None
+                  </button>
+                  <button type="button" onClick={handleInvertSelection} className="sc-btn-secondary py-1 px-2 text-xs">
+                    <FlipHorizontal2 className="h-3.5 w-3.5" /> Invert
+                  </button>
+                  <button type="button" onClick={() => handleRotateSelected(90)} className="sc-btn-secondary py-1 px-2 text-xs">
+                    <RotateCw className="h-3.5 w-3.5" /> +90°
+                  </button>
+                  <button type="button" onClick={handleRemoveSelected} className="sc-btn-secondary py-1 px-2 text-xs text-rose-500">
+                    <Trash2 className="h-3.5 w-3.5" /> Remove
+                  </button>
+                </div>
+
+                <p className="text-[11px] text-slate-500">
+                  {selectedPages.length} of {pages.length} selected · Drag thumbnails on the right to reorder.
+                </p>
+
+                <div className="space-y-1.5 text-xs">
+                  <p className="font-semibold text-slate-600 dark:text-slate-300">Loaded Files ({sources.length})</p>
+                  {sources.map((s) => (
+                    <div key={s.id} className="flex items-center justify-between rounded-lg bg-slate-50 px-2.5 py-1.5 dark:bg-slate-800/60">
+                      <span className="truncate font-medium">{s.name}</span>
+                      <span className="ml-2 shrink-0 text-slate-400">{s.pageCount} pg</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {panel === 'filters' && (
+              <div className="space-y-3 text-xs">
+                <div className="grid grid-cols-2 gap-1.5">
+                  {FLOW_FILTER_PRESETS.map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => setFilters({ ...preset.settings })}
+                      className="rounded-xl border border-slate-200 p-2 text-left transition hover:border-indigo-400 dark:border-slate-700"
+                    >
+                      <p className="font-semibold">{preset.label}</p>
+                    </button>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  {[
+                    { key: 'invert', label: 'Invert Colors' },
+                    { key: 'smartDarkSlide', label: 'Smart Dark-Slide' },
+                    { key: 'whiteBackground', label: 'White Background' },
+                    { key: 'grayscale', label: 'Grayscale' },
+                    { key: 'blackAndWhite', label: 'Black & White' },
+                  ].map((opt) => (
+                    <label key={opt.key} className="flex items-center gap-1.5">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(filters[opt.key as keyof FlowFilterSettings])}
+                        onChange={(e) => setFilters((f) => ({ ...f, [opt.key]: e.target.checked }))}
+                        className="rounded accent-indigo-600"
+                      />
+                      {opt.label}
+                    </label>
+                  ))}
+                </div>
+
+                {[
+                  { key: 'brightness', label: 'Brightness', min: -100, max: 100 },
+                  { key: 'contrast', label: 'Contrast', min: -100, max: 100 },
+                  { key: 'sharpness', label: 'Sharpness', min: 0, max: 100 },
+                  { key: 'backgroundClear', label: 'Background Clear', min: 0, max: 100 },
+                  { key: 'bwThreshold', label: 'B&W Threshold', min: 40, max: 230 },
+                ].map((sl) => (
+                  <div key={sl.key}>
+                    <div className="flex justify-between">
+                      <span>{sl.label}</span>
+                      <span className="font-mono text-slate-500">
+                        {String(filters[sl.key as keyof FlowFilterSettings])}
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={sl.min}
+                      max={sl.max}
+                      value={Number(filters[sl.key as keyof FlowFilterSettings])}
+                      onChange={(e) => setFilters((f) => ({ ...f, [sl.key]: Number(e.target.value) }))}
+                      className="w-full accent-indigo-600"
+                    />
+                  </div>
+                ))}
+
+                <div>
+                  <label className="mb-1 block font-medium">Filtered Export Quality</label>
+                  <select
+                    className="sc-input py-1.5 text-xs"
+                    value={dpiScale}
+                    onChange={(e) => setDpiScale(Number(e.target.value))}
+                  >
+                    <option value={1.25}>Fast (90 DPI)</option>
+                    <option value={1.5}>Balanced (108 DPI)</option>
+                    <option value={2.0}>High Print Quality (144 DPI)</option>
+                  </select>
+                </div>
+              </div>
+            )}
+
+            {panel === 'layout' && (
+              <div className="space-y-3 text-xs">
+                <div>
+                  <p className="mb-1.5 font-semibold">Pages per Sheet</p>
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {N_UP_CHOICES.map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        onClick={() => { setUseCustomGrid(false); setLayout((l) => ({ ...l, nUp: n })); }}
+                        className={`rounded-lg py-1.5 font-semibold transition ${
+                          !useCustomGrid && layout.nUp === n
+                            ? 'bg-indigo-600 text-white'
+                            : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                        }`}
+                      >
+                        {n}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <label className="flex items-center gap-2">
+                  <input type="checkbox" checked={useCustomGrid} onChange={(e) => setUseCustomGrid(e.target.checked)} />
+                  Custom rows × columns ({grid.rows} × {grid.cols})
+                </label>
+                {useCustomGrid && (
+                  <div className="grid grid-cols-2 gap-2">
+                    <input type="number" min={1} max={8} className="sc-input py-1" value={customRows} onChange={(e) => setCustomRows(Number(e.target.value))} />
+                    <input type="number" min={1} max={8} className="sc-input py-1" value={customCols} onChange={(e) => setCustomCols(Number(e.target.value))} />
+                  </div>
+                )}
+
+                <div className="grid grid-cols-2 gap-2">
+                  <select className="sc-input py-1.5" value={layout.paperSize} onChange={(e) => setLayout((l) => ({ ...l, paperSize: e.target.value as PaperSizeId }))}>
+                    <option value="a4">A4</option>
+                    <option value="letter">Letter</option>
+                    <option value="legal">Legal</option>
+                    <option value="custom">Custom (mm)</option>
+                  </select>
+                  <select className="sc-input py-1.5" value={layout.orientation} onChange={(e) => setLayout((l) => ({ ...l, orientation: e.target.value as OrientationMode }))}>
+                    <option value="landscape">Landscape</option>
+                    <option value="portrait">Portrait</option>
+                  </select>
+                </div>
+
+                {layout.paperSize === 'custom' && (
+                  <div className="grid grid-cols-2 gap-2">
+                    <input type="number" className="sc-input py-1" value={customW} onChange={(e) => setCustomW(Number(e.target.value))} placeholder="Width mm" />
+                    <input type="number" className="sc-input py-1" value={customH} onChange={(e) => setCustomH(Number(e.target.value))} placeholder="Height mm" />
+                  </div>
+                )}
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="text-[11px] text-slate-500">Outer Margin (mm)</label>
+                    <input
+                      type="number"
+                      min={0}
+                      max={40}
+                      className="sc-input py-1"
+                      value={layout.marginMm.top}
+                      onChange={(e) => {
+                        const v = Math.max(0, Number(e.target.value) || 0);
+                        setLayout((l) => ({ ...l, marginMm: { top: v, right: v, bottom: v, left: v } }));
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[11px] text-slate-500">Binding Gutter (mm)</label>
+                    <input
+                      type="number"
+                      min={0}
+                      max={30}
+                      className="sc-input py-1"
+                      value={layout.bindingGutterMm}
+                      onChange={(e) => setLayout((l) => ({ ...l, bindingGutterMm: Math.max(0, Number(e.target.value) || 0) }))}
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-3">
+                  <label className="flex items-center gap-1.5">
+                    <input type="checkbox" checked={layout.drawBorder} onChange={(e) => setLayout((l) => ({ ...l, drawBorder: e.target.checked }))} />
+                    Cell Borders
+                  </label>
+                  <label className="flex items-center gap-1.5">
+                    <input type="checkbox" checked={layout.showPageNumbers} onChange={(e) => setLayout((l) => ({ ...l, showPageNumbers: e.target.checked }))} />
+                    Sheet Numbers
+                  </label>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Preview & Thumbnails Column */}
+          <div className="space-y-4 lg:col-span-8">
+            <div className="sc-card space-y-3 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-sm font-semibold">
+                  <Eye className="h-4 w-4 text-indigo-500" />
+                  Live Preview
+                  {previewDarkDetected && (
+                    <span className="sc-badge bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                      Dark slide detected
+                    </span>
+                  )}
+                </div>
+                <div className="flex gap-1 rounded-lg bg-slate-100 p-0.5 text-[11px] dark:bg-slate-800">
+                  {(['side-by-side', 'after', 'before', 'sheet'] as const).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => setPreviewMode(m)}
+                      className={`rounded-md px-2 py-1 font-medium capitalize ${previewMode === m ? 'bg-white text-indigo-600 shadow-sm dark:bg-slate-900 dark:text-indigo-400' : 'text-slate-500'}`}
+                    >
+                      {m.replace('-', ' ')}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {previewMode === 'sheet' ? (
+                <div className="rounded-xl bg-slate-200/70 p-4 dark:bg-slate-950">
+                  <div
+                    className={`mx-auto grid gap-2 rounded bg-white p-3 shadow-md ${
+                      layout.orientation === 'landscape' ? 'aspect-[297/210] max-w-xl' : 'aspect-[210/297] max-w-sm'
+                    }`}
+                    style={{
+                      gridTemplateColumns: `repeat(${grid.cols}, minmax(0, 1fr))`,
+                      gridTemplateRows: `repeat(${grid.rows}, minmax(0, 1fr))`,
+                    }}
+                  >
+                    {firstSheetItems.map((it) => (
+                      <div key={it.id} className="flex items-center justify-center overflow-hidden border border-slate-200 bg-slate-50">
+                        {it.thumbUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={it.thumbUrl} alt="" className="max-h-full max-w-full object-contain" />
+                        ) : (
+                          <span className="text-[10px] text-slate-400">p.{it.pageIndex + 1}</span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                  <p className="mt-2 text-center text-[11px] text-slate-500">
+                    Sheet 1 Preview ({grid.rows}×{grid.cols} grid, {sheetCount} total sheet{sheetCount === 1 ? '' : 's'})
+                  </p>
+                </div>
+              ) : (
+                <div className={`grid gap-3 rounded-xl bg-slate-200/70 p-4 dark:bg-slate-950 ${previewMode === 'side-by-side' ? 'sm:grid-cols-2' : ''}`}>
+                  {previewMode !== 'after' && (
+                    <div className="flex flex-col items-center gap-1.5">
+                      <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Before</span>
+                      {beforeUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={beforeUrl} alt="Original preview" className="max-h-64 rounded border border-slate-300 bg-white shadow-sm" />
+                      ) : (
+                        <p className="py-12 text-xs text-slate-400">Loading...</p>
+                      )}
+                    </div>
+                  )}
+                  {previewMode !== 'before' && (
+                    <div className="flex flex-col items-center gap-1.5">
+                      <span className="text-[10px] font-semibold uppercase tracking-wide text-indigo-600">After (Export)</span>
+                      {afterUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={afterUrl} alt="Filtered preview" className="max-h-64 rounded border border-indigo-300 bg-white shadow-sm" />
+                      ) : (
+                        <p className="py-12 text-xs text-slate-400">Loading...</p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Reorderable Thumbnails */}
+            <div className="sc-card p-4">
+              <p className="mb-3 text-xs font-semibold text-slate-500">
+                Page Thumbnails (drag &amp; drop to reorder · click to inspect)
+              </p>
+              <div className="grid max-h-[380px] grid-cols-3 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-4 md:grid-cols-6">
+                {pages.map((item, idx) => (
+                  <div
+                    key={item.id}
+                    draggable
+                    onDragStart={() => setDragIdx(idx)}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={() => handleDropReorder(idx)}
+                    onClick={() => setActivePageId(item.id)}
+                    className={`cursor-pointer rounded-xl border p-1.5 transition ${
+                      activeItem?.id === item.id
+                        ? 'border-indigo-500 ring-2 ring-indigo-500/20'
+                        : item.selected
+                        ? 'border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-900'
+                        : 'border-dashed border-slate-200 opacity-50 dark:border-slate-800'
+                    }`}
+                  >
+                    <div className="flex aspect-[3/4] items-center justify-center overflow-hidden rounded bg-slate-100 dark:bg-slate-800">
+                      {item.thumbUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={item.thumbUrl} alt={`Page ${item.pageIndex + 1}`} className="max-h-full max-w-full object-contain" />
+                      ) : (
+                        <span className="text-[10px] text-slate-400">{item.pageIndex + 1}</span>
+                      )}
+                    </div>
+                    <div className="mt-1 flex items-center justify-between px-0.5 text-[10px]">
+                      <input
+                        type="checkbox"
+                        checked={item.selected}
+                        onClick={(e) => e.stopPropagation()}
+                        onChange={() =>
+                          setPages((prev) =>
+                            prev.map((p) => (p.id === item.id ? { ...p, selected: !p.selected } : p))
+                          )
+                        }
+                        className="rounded accent-indigo-600"
+                      />
+                      <span className="font-mono text-slate-500">#{idx + 1}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

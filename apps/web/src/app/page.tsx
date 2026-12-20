@@ -6,10 +6,12 @@ import {
   BrainCircuit,
   CalendarDays,
   FileText,
+  Grid2x2,
   HelpCircle,
   Layers,
   Lock,
   NotebookPen,
+  Printer,
   Share2,
   ShieldCheck,
   Sparkles,
@@ -22,15 +24,18 @@ export default function HomePage() {
   const { t } = useStudyCraft();
 
   const features = [
-    { href: '/notes', icon: NotebookPen, title: t.nav.notes, desc: 'Rich markdown editor, autosave, folders, tags, and instant PDF/MD export.', color: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300' },
-    { href: '/pdf', icon: FileText, title: t.nav.pdf, desc: 'Read, search, highlight, bookmark, merge, split, rotate, reorder, and convert images to PDF locally.', color: 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300' },
-    { href: '/quizzes', icon: HelpCircle, title: t.nav.quizzes, desc: 'MCQs, true/false, short-answer, timed tests, weak-topic insights, and offline note extraction.', color: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' },
-    { href: '/flashcards', icon: Layers, title: t.nav.flashcards, desc: 'Custom decks with spaced revision tracking, known/difficult states, and easy friend sharing.', color: 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300' },
-    { href: '/planner', icon: CalendarDays, title: t.nav.planner, desc: 'Daily & weekly timetable, tasks, assignments, exam countdowns, and revision reminders.', color: 'bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300' },
-    { href: '/rooms', icon: Timer, title: t.nav.rooms, desc: 'Focused Pomodoro & locally managed study sessions with goals and shareable friend invites.', color: 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300' },
-    { href: '/shared', icon: Share2, title: t.nav.shared, desc: 'Build resource packs, generate QR codes, and share via WhatsApp or downloadable files.', color: 'bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-teal-300' },
-    { href: '/tutor', icon: BrainCircuit, title: t.nav.tutor, desc: 'Optional AI assistant with explicit consent before sending any prompt or snippet.', color: 'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300' },
-    { href: '/tools', icon: Wrench, title: t.nav.tools, desc: 'Safe scientific calculator, GPA/CGPA, unit converter, citations, timers, and word counter.', color: 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300' },
+    { href: '/flow', icon: Grid2x2, title: 'FLOW Studio', desc: 'Smart dark-slide inversion, brightness/contrast/B&W filters, drag-reorder, and 1–16 slides per A4 sheet.', color: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300' },
+    { href: '/tools-pdf', icon: Wrench, title: '18 PDF Tools', desc: 'Merge, split, compress, crop, rotate, extract, delete, margins, blanks, invert, PDF↔images & focus timer.', color: 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300' },
+    { href: '/print', icon: Printer, title: 'Print Studio', desc: 'Transparent B&W/colour print estimator, binding options, PIN check & consent-gated external handoff.', color: 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300' },
+    { href: '/notes', icon: NotebookPen, title: t.nav.notes, desc: 'Rich markdown editor, autosave, folders, tags, and instant PDF/MD export.', color: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' },
+    { href: '/pdf', icon: FileText, title: t.nav.pdf, desc: 'Read, search, highlight, bookmark, annotate, and save PDFs locally in IndexedDB.', color: 'bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300' },
+    { href: '/quizzes', icon: HelpCircle, title: t.nav.quizzes, desc: 'MCQs, true/false, short-answer, timed tests, weak-topic insights, and offline note extraction.', color: 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300' },
+    { href: '/flashcards', icon: Layers, title: t.nav.flashcards, desc: 'Custom decks with spaced revision tracking, known/difficult states, and easy friend sharing.', color: 'bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-teal-300' },
+    { href: '/planner', icon: CalendarDays, title: t.nav.planner, desc: 'Daily & weekly timetable, tasks, assignments, exam countdowns, and revision reminders.', color: 'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300' },
+    { href: '/rooms', icon: Timer, title: t.nav.rooms, desc: 'Focused Pomodoro & locally managed study sessions with goals and shareable friend invites.', color: 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300' },
+    { href: '/shared', icon: Share2, title: t.nav.shared, desc: 'Build resource packs, generate QR codes, and share via WhatsApp or downloadable files.', color: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-950 dark:text-cyan-300' },
+    { href: '/tutor', icon: BrainCircuit, title: t.nav.tutor, desc: 'Optional AI assistant with explicit consent before sending any prompt or snippet.', color: 'bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-950 dark:text-fuchsia-300' },
+    { href: '/tools', icon: Sparkles, title: t.nav.tools, desc: 'Safe scientific calculator, GPA/CGPA, unit converter, citations, timers, and word counter.', color: 'bg-lime-100 text-lime-700 dark:bg-lime-950 dark:text-lime-300' },
   ];
 
   return (
@@ -50,25 +55,32 @@ export default function HomePage() {
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
-              href="/dashboard"
+              href="/flow"
               className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-indigo-700 shadow-lg transition hover:bg-indigo-50"
             >
-              {t.home.openDashboard}
+              <Grid2x2 className="h-4 w-4" />
+              Open FLOW Studio
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
-              href="/notes"
+              href="/tools-pdf"
               className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20"
             >
-              <NotebookPen className="h-4 w-4" />
-              {t.home.openNotes}
+              <Wrench className="h-4 w-4" />
+              18 PDF Tools
             </Link>
             <Link
-              href="/pdf"
+              href="/print"
               className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20"
             >
-              <FileText className="h-4 w-4" />
-              {t.home.openPdf}
+              <Printer className="h-4 w-4" />
+              Print Studio
+            </Link>
+            <Link
+              href="/dashboard"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20"
+            >
+              {t.home.openDashboard}
             </Link>
           </div>
         </div>

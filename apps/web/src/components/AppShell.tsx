@@ -10,6 +10,7 @@ import {
   FileText,
   FolderKanban,
   GraduationCap,
+  Grid2x2,
   HelpCircle,
   Home,
   Info,
@@ -18,9 +19,11 @@ import {
   Menu,
   Moon,
   NotebookPen,
+  Printer,
   Settings,
   Share2,
   ShieldCheck,
+  Smartphone,
   Sun,
   Timer,
   Wrench,
@@ -32,7 +35,8 @@ import { ErrorBoundary } from './ErrorBoundary';
 
 interface NavEntry {
   href: string;
-  key: keyof ReturnType<typeof useStudyCraft>['t']['nav'];
+  label?: string;
+  key?: keyof ReturnType<typeof useStudyCraft>['t']['nav'];
   icon: React.ComponentType<{ className?: string }>;
   group: 'core' | 'study' | 'collab' | 'system';
 }
@@ -40,6 +44,9 @@ interface NavEntry {
 const NAV_ITEMS: NavEntry[] = [
   { href: '/', key: 'home', icon: Home, group: 'core' },
   { href: '/dashboard', key: 'dashboard', icon: LayoutDashboard, group: 'core' },
+  { href: '/flow', label: 'FLOW Studio', icon: Grid2x2, group: 'core' },
+  { href: '/tools-pdf', label: 'PDF Tools (18)', icon: Wrench, group: 'core' },
+  { href: '/print', label: 'Print Studio', icon: Printer, group: 'core' },
   { href: '/tutor', key: 'tutor', icon: BrainCircuit, group: 'core' },
   { href: '/notes', key: 'notes', icon: NotebookPen, group: 'study' },
   { href: '/pdf', key: 'pdf', icon: FileText, group: 'study' },
@@ -50,6 +57,7 @@ const NAV_ITEMS: NavEntry[] = [
   { href: '/rooms', key: 'rooms', icon: Timer, group: 'collab' },
   { href: '/shared', key: 'shared', icon: Share2, group: 'collab' },
   { href: '/tools', key: 'tools', icon: Wrench, group: 'collab' },
+  { href: '/download', label: 'Android App', icon: Smartphone, group: 'system' },
   { href: '/settings', key: 'settings', icon: Settings, group: 'system' },
   { href: '/privacy', key: 'privacy', icon: ShieldCheck, group: 'system' },
   { href: '/about', key: 'about', icon: Info, group: 'system' },
@@ -95,7 +103,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
-                  <span className="truncate">{t.nav[item.key]}</span>
+                  <span className="truncate">{item.label ?? (item.key ? t.nav[item.key] : '')}</span>
                 </Link>
               );
             })}
@@ -208,9 +216,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className={`flex-1 pb-20 lg:pb-8 ${isHome ? '' : 'px-4 py-5 lg:px-8 lg:py-6'}`}>
+        <main className={`flex-1 pb-20 lg:pb-6 ${isHome ? '' : 'px-4 py-5 lg:px-8 lg:py-6'}`}>
           <ErrorBoundary>{children}</ErrorBoundary>
         </main>
+
+        <footer className="mb-14 border-t border-slate-200/80 px-6 py-4 text-xs text-slate-500 dark:border-slate-800 lg:mb-0">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
+            <span>STUDYCRAFT — Free, local-first student PDF &amp; learning ecosystem</span>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/pricing" className="hover:text-indigo-600 dark:hover:text-indigo-400">Free Access</Link>
+              <Link href="/faq" className="hover:text-indigo-600 dark:hover:text-indigo-400">FAQ</Link>
+              <Link href="/privacy" className="hover:text-indigo-600 dark:hover:text-indigo-400">Privacy</Link>
+              <Link href="/terms" className="hover:text-indigo-600 dark:hover:text-indigo-400">Terms</Link>
+              <Link href="/contact" className="hover:text-indigo-600 dark:hover:text-indigo-400">Contact</Link>
+              <Link href="/support" className="hover:text-indigo-600 dark:hover:text-indigo-400">Support</Link>
+              <Link href="/download" className="hover:text-indigo-600 dark:hover:text-indigo-400">Android App</Link>
+            </div>
+          </div>
+        </footer>
 
         {/* Mobile quick bottom navigation */}
         <nav

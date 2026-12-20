@@ -8,7 +8,12 @@
 | AsyncStorage + `expo-file-system` adapter | Android | Complete | Platform-specific native adapter |
 | Home & Student Dashboard | Web + Android | Complete | Real local stats only |
 | Notes Studio (autosave, markdown, PDF/MD/TXT export, import, QR/share) | Web + Android | Complete | XSS-safe renderer |
-| PDF Studio (PDF.js viewer, search, notes, highlights, bookmarks, pdf-lib edit/merge/split/rotate/reorder/images-to-PDF) | Web | Complete | Scanned PDFs require external OCR (explicitly noted) |
+| Notes & PDF Studio (IndexedDB + annotations) | Web | Complete | Zero uploads |
+| **FLOW Studio** (multi-PDF, drag-reorder, dark-slide & pixel filters, before/after preview, 1–16 up + custom grid, gutter, page numbers, cancel) | Web + Android (vector N-up) | Complete | Vector fast path + raster disclosure |
+| **18 Dedicated PDF Tools** (`/tools-pdf/*`) | Web + Android (core subset) | Complete | Every slug statically built & working |
+| **Print Studio** (`/print`) | Web + Android (estimator) | Complete | Transparent estimate + consent handoff (no fake checkout) |
+| **Research Docs** (`docs/research/01–09`) | Docs | Complete | Evidence levels explicitly tagged |
+| **Info/Legal Pages** (`/pricing`, `/terms`, `/faq`, `/contact`, `/support`, `/download`) | Web | Complete | Linked in footer & nav |
 | PDF Manager (native picker, local copy, native share sheet) | Android | Complete | Uses `expo-document-picker` & `expo-sharing` |
 | My Subjects & syllabus checklist | Web | Complete | Linked resource counts |
 | Study Planner (tasks, assignments, timetable, exams, browser notifications) | Web + Android (tasks) | Complete | Local-only |
