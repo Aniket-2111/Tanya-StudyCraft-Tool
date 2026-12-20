@@ -126,9 +126,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </Link>
         </div>
         {renderLinks()}
-        <div className="border-t border-neutral-200 px-4 py-3 text-[11px] text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
-          Local-first · No login
-        </div>
       </aside>
 
       {/* Mobile drawer */}
