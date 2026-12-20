@@ -681,10 +681,10 @@ export default function FlowStudioPage() {
             </div>
           </div>
 
-          {/* RIGHT: Controls + Live Preview (full-width on portrait/narrow, sticky on wide desktop) */}
-          <div className="min-w-0 space-y-4 xl:col-span-7 xl:sticky xl:top-16">
-            {/* Controls Card */}
-            <div className="sc-card flex min-w-0 flex-col gap-4 p-4">
+          {/* RIGHT: Live Preview on TOP + Controls below (sticky on wide desktop) */}
+          <div className="flex min-w-0 flex-col gap-4 xl:col-span-7 xl:sticky xl:top-16">
+            {/* Controls Card (below Live Preview) */}
+            <div className="sc-card order-2 flex min-w-0 flex-col gap-4 p-4">
             <div className="grid grid-cols-3 gap-1 rounded-xl bg-neutral-100 p-1 dark:bg-neutral-800">
               {[
                 { id: 'pages', label: 'Pages', icon: Layers },
@@ -1064,8 +1064,8 @@ export default function FlowStudioPage() {
             {/* End Controls Card — Live Preview card follows right below */}
           </div>
 
-          {/* Live Preview Card */}
-          <div className="space-y-4">
+          {/* Live Preview Card (TOP of right column) */}
+          <div className="order-1 space-y-4">
             <div className="sc-card space-y-3 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-sm font-semibold">
