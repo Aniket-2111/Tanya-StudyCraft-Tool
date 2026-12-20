@@ -805,7 +805,18 @@ export default function FlowStudioPage() {
                       <button
                         key={n}
                         type="button"
-                        onClick={() => { setUseCustomGrid(false); setLayout((l) => ({ ...l, nUp: n })); }}
+                        onClick={() => {
+                          setUseCustomGrid(false);
+                          // Auto-pick best sheet orientation for 16:9 lecture slides so words stay large & never look shrunk
+                          const recommendedOrientation: OrientationMode =
+                            n === 2 || n === 3 || n === 6 || n === 8 ? 'portrait' : 'landscape';
+                          setLayout((l) => ({
+                            ...l,
+                            nUp: n,
+                            orientation: recommendedOrientation,
+                          }));
+                          setPreviewMode('sheet');
+                        }}
                         className={`rounded-lg py-1.5 font-semibold transition ${
                           !useCustomGrid && layout.nUp === n
                             ? 'bg-neutral-950 text-white dark:bg-white dark:text-neutral-950'
@@ -1034,15 +1045,25 @@ export default function FlowStudioPage() {
                           {firstSheetItems.map((it) => (
                             <div
                               key={it.id}
-                              className={`flex items-center justify-center overflow-hidden bg-neutral-50 ${
-                                layout.drawBorder ? 'border border-neutral-500' : ''
-                              }`}
+                              className="flex items-center justify-center overflow-hidden p-0"
                             >
                               {it.thumbUrl ? (
                                 // eslint-disable-next-line @next/next/no-img-element
-                                <img src={it.thumbUrl} alt="" className="max-h-full max-w-full object-contain" />
+                                <img
+                                  src={it.thumbUrl}
+                                  alt=""
+                                  className={`max-h-full max-w-full object-contain ${
+                                    layout.drawBorder ? 'border border-neutral-500' : ''
+                                  }`}
+                                />
                               ) : (
-                                <span className="text-[10px] text-neutral-400">p.{it.pageIndex + 1}</span>
+                                <span
+                                  className={`flex h-full w-full items-center justify-center bg-neutral-50 text-[10px] text-neutral-400 ${
+                                    layout.drawBorder ? 'border border-neutral-400' : ''
+                                  }`}
+                                >
+                                  p.{it.pageIndex + 1}
+                                </span>
                               )}
                             </div>
                           ))}

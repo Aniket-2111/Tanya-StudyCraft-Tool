@@ -192,10 +192,13 @@ export async function imposeVectorPagesNUp(
       const centerX = cellX + cellW / 2;
       const centerY = cellY + cellH / 2;
 
+      const drawX = cellX + (cellW - drawW) / 2;
+      const drawY = cellY + (cellH - drawH) / 2;
+
       if (rot === 0) {
         sheet.drawPage(embedded, {
-          x: cellX + (cellW - drawW) / 2,
-          y: cellY + (cellH - drawH) / 2,
+          x: drawX,
+          y: drawY,
           width: drawW,
           height: drawH,
         });
@@ -227,10 +230,10 @@ export async function imposeVectorPagesNUp(
 
       if (layout.drawBorder) {
         sheet.drawRectangle({
-          x: cellX,
-          y: cellY,
-          width: cellW,
-          height: cellH,
+          x: drawX,
+          y: drawY,
+          width: drawW,
+          height: drawH,
           borderColor: rgb(0.45, 0.45, 0.45),
           borderWidth: 0.75,
         });
@@ -334,20 +337,22 @@ export async function imposeRasterImagesNUp(
       const scale = Math.min(cellW / embedded.width, cellH / embedded.height);
       const drawW = embedded.width * scale;
       const drawH = embedded.height * scale;
+      const drawX = cellX + (cellW - drawW) / 2;
+      const drawY = cellY + (cellH - drawH) / 2;
 
       sheet.drawImage(embedded, {
-        x: cellX + (cellW - drawW) / 2,
-        y: cellY + (cellH - drawH) / 2,
+        x: drawX,
+        y: drawY,
         width: drawW,
         height: drawH,
       });
 
       if (layout.drawBorder) {
         sheet.drawRectangle({
-          x: cellX,
-          y: cellY,
-          width: cellW,
-          height: cellH,
+          x: drawX,
+          y: drawY,
+          width: drawW,
+          height: drawH,
           borderColor: rgb(0.45, 0.45, 0.45),
           borderWidth: 0.75,
         });
