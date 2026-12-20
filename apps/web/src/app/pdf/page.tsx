@@ -556,9 +556,9 @@ export default function PdfStudioPage() {
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-12">
+      <div className="grid gap-4 xl:grid-cols-12">
         {/* Library */}
-        <div className="sc-card flex flex-col gap-3 p-4 lg:col-span-3">
+        <div className="sc-card flex min-w-0 flex-col gap-3 p-4 xl:col-span-3">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold">Local Library ({docs.length})</h2>
             {mergeSelection.length >= 2 && (
@@ -622,7 +622,7 @@ export default function PdfStudioPage() {
         </div>
 
         {/* Viewer */}
-        <div className="sc-card flex flex-col gap-3 p-4 lg:col-span-6">
+        <div className="sc-card flex min-w-0 flex-col gap-3 p-3 sm:p-4 xl:col-span-6">
           {!activeDoc ? (
             <div className="flex min-h-[420px] flex-col items-center justify-center text-center text-neutral-500">
               <FileText className="mb-3 h-10 w-10 text-neutral-300" />
@@ -734,7 +734,7 @@ export default function PdfStudioPage() {
         </div>
 
         {/* Page tools & annotations */}
-        <div className="sc-card flex flex-col gap-4 p-4 lg:col-span-3">
+        <div className="sc-card flex min-w-0 flex-col gap-4 p-4 xl:col-span-3">
           {!activeDoc ? (
             <p className="text-xs text-neutral-500">Open a PDF to use page editor tools, bookmarks, highlights, and notes.</p>
           ) : (

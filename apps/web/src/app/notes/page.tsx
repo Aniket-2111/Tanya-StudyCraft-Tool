@@ -484,7 +484,7 @@ export default function NotesPage() {
                     );
                   }}
                   placeholder="Note title..."
-                  className="min-w-[200px] flex-1 bg-transparent text-xl font-bold focus:outline-none"
+                  className="min-w-0 flex-1 bg-transparent text-lg font-bold focus:outline-none sm:text-xl"
                 />
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="mr-1 text-[11px] font-medium text-neutral-900 dark:text-neutral-400">

@@ -53,7 +53,7 @@ export function StudentProfileModal({ open, onClose }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="sc-card w-full max-w-md space-y-4 p-6">
+      <div className="sc-card max-h-[90dvh] w-full max-w-md space-y-4 overflow-y-auto p-5 sm:p-6">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2">
             <User className="h-5 w-5" />

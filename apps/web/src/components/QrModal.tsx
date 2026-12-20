@@ -38,7 +38,7 @@ export function QrModal({ open, title, payload, subtitle, onClose }: QrModalProp
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/60 p-4 backdrop-blur-sm">
-      <div className="sc-card w-full max-w-sm p-6 animate-fade-in">
+      <div className="sc-card max-h-[90dvh] w-full max-w-sm overflow-y-auto p-5 animate-fade-in sm:p-6">
         <div className="flex items-start justify-between gap-2">
           <div>
             <h3 className="text-base font-semibold">{title}</h3>
@@ -59,7 +59,7 @@ export function QrModal({ open, title, payload, subtitle, onClose }: QrModalProp
             <p className="text-center text-sm text-neutral-900 dark:text-neutral-400">{error}</p>
           ) : dataUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={dataUrl} alt={title} className="h-60 w-60 rounded-xl bg-white p-2 shadow-sm" />
+            <img src={dataUrl} alt={title} className="aspect-square w-full max-w-[240px] rounded-xl bg-white p-2 shadow-sm" />
           ) : (
             <p className="text-sm text-neutral-500">Generating QR code...</p>
           )}

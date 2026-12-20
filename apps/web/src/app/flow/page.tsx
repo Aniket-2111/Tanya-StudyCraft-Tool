@@ -5,6 +5,8 @@ import {
   AlertTriangle,
   ArrowLeftRight,
   CheckSquare,
+  ChevronLeft,
+  ChevronRight,
   Download,
   Eye,
   FlipHorizontal2,
@@ -416,6 +418,17 @@ export default function FlowStudioPage() {
     setDragIdx(null);
   };
 
+  const handleMoveStep = (idx: number, delta: -1 | 1) => {
+    const targetIdx = idx + delta;
+    if (targetIdx < 0 || targetIdx >= pages.length) return;
+    commitPages((prev) => {
+      const next = [...prev];
+      const [moved] = next.splice(idx, 1);
+      next.splice(targetIdx, 0, moved);
+      return next;
+    });
+  };
+
   const clearWorkspace = () => {
     setSources([]);
     setPages([]);
@@ -529,19 +542,19 @@ export default function FlowStudioPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-5 overflow-x-hidden animate-fade-in">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="min-w-0">
           <span className="sc-badge bg-neutral-100 text-neutral-900 dark:bg-neutral-900/60 dark:text-neutral-400">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            100% On-Device Processing • Zero Uploads
+            <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">100% On-Device • Zero Uploads</span>
           </span>
-          <h1 className="mt-1.5 text-2xl font-bold tracking-tight sm:text-3xl">FLOW Studio</h1>
-          <p className="text-sm text-neutral-500">
+          <h1 className="mt-1.5 text-xl font-bold tracking-tight sm:text-3xl">FLOW Studio</h1>
+          <p className="text-xs text-neutral-500 sm:text-sm">
             Turn dark lecture slides and multi-PDF notes into crisp, print-ready N-up sheets entirely in your browser.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 sm:shrink-0">
           <input
             ref={fileInputRef}
             type="file"
@@ -553,7 +566,7 @@ export default function FlowStudioPage() {
               e.target.value = '';
             }}
           />
-          <button type="button" onClick={() => fileInputRef.current?.click()} className="sc-btn-secondary">
+          <button type="button" onClick={() => fileInputRef.current?.click()} className="sc-btn-secondary flex-1 sm:flex-none">
             <Upload className="h-4 w-4" />
             Add PDF(s)
           </button>
@@ -562,7 +575,7 @@ export default function FlowStudioPage() {
               Clear
             </button>
           )}
-          <button type="button" disabled={processing || pages.length === 0} onClick={openExportDialog} className="sc-btn-primary">
+          <button type="button" disabled={processing || pages.length === 0} onClick={openExportDialog} className="sc-btn-primary w-full sm:w-auto">
             {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
             Export PDF ({sheetCount} {sheetCount === 1 ? 'sheet' : 'sheets'})
           </button>
@@ -689,34 +702,59 @@ export default function FlowStudioPage() {
                       <span className="text-[10px] text-neutral-400">{item.pageIndex + 1}</span>
                     )}
                   </div>
-                  <div className="mt-1.5 flex items-center justify-between px-0.5 text-[10px]">
-                    <input
-                      type="checkbox"
-                      checked={item.selected}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (e.shiftKey && lastClickedIdx !== null) {
-                          const start = Math.min(lastClickedIdx, idx);
-                          const end = Math.max(lastClickedIdx, idx);
-                          const targetVal = !item.selected;
-                          setPages((prev) =>
-                            prev.map((p, i) =>
-                              i >= start && i <= end ? { ...p, selected: targetVal } : p
-                            )
-                          );
-                        } else {
-                          setPages((prev) =>
-                            prev.map((p) =>
-                              p.id === item.id ? { ...p, selected: !p.selected } : p
-                            )
-                          );
-                        }
-                        setLastClickedIdx(idx);
-                      }}
-                      onChange={() => {}}
-                      className="rounded accent-neutral-900"
-                    />
-                    <span className="font-mono text-neutral-500">#{idx + 1}</span>
+                  <div className="mt-1.5 flex items-center justify-between gap-1 px-0.5 text-[11px]">
+                    <label
+                      onClick={(e) => e.stopPropagation()}
+                      className="flex items-center gap-1.5 py-0.5"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={item.selected}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (e.shiftKey && lastClickedIdx !== null) {
+                            const start = Math.min(lastClickedIdx, idx);
+                            const end = Math.max(lastClickedIdx, idx);
+                            const targetVal = !item.selected;
+                            setPages((prev) =>
+                              prev.map((p, i) =>
+                                i >= start && i <= end ? { ...p, selected: targetVal } : p
+                              )
+                            );
+                          } else {
+                            setPages((prev) =>
+                              prev.map((p) =>
+                                p.id === item.id ? { ...p, selected: !p.selected } : p
+                              )
+                            );
+                          }
+                          setLastClickedIdx(idx);
+                        }}
+                        onChange={() => {}}
+                        className="h-4 w-4 rounded accent-neutral-900"
+                      />
+                      <span className="font-mono text-neutral-500">#{idx + 1}</span>
+                    </label>
+                    <div className="flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        type="button"
+                        aria-label={`Move slide ${idx + 1} earlier`}
+                        disabled={idx === 0}
+                        onClick={() => handleMoveStep(idx, -1)}
+                        className="flex h-7 w-7 items-center justify-center rounded border border-neutral-200 text-neutral-600 hover:bg-neutral-100 disabled:opacity-30 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                      >
+                        <ChevronLeft className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Move slide ${idx + 1} later`}
+                        disabled={idx === pages.length - 1}
+                        onClick={() => handleMoveStep(idx, 1)}
+                        className="flex h-7 w-7 items-center justify-center rounded border border-neutral-200 text-neutral-600 hover:bg-neutral-100 disabled:opacity-30 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                      >
+                        <ChevronRight className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}
@@ -1119,7 +1157,7 @@ export default function FlowStudioPage() {
                     </span>
                   )}
                 </div>
-                <div className="flex gap-1 rounded-lg bg-neutral-100 p-0.5 text-[11px] dark:bg-neutral-800">
+                <div className="flex flex-wrap gap-1 rounded-lg bg-neutral-100 p-0.5 text-[11px] dark:bg-neutral-800">
                   {(['side-by-side', 'after', 'before', 'sheet'] as const).map((m) => (
                     <button
                       key={m}
@@ -1295,7 +1333,7 @@ export default function FlowStudioPage() {
               e.preventDefault();
               handleExport(exportFileName);
             }}
-            className="sc-card w-full max-w-md space-y-4 p-6"
+            className="sc-card max-h-[90dvh] w-full max-w-md space-y-4 overflow-y-auto p-5 sm:p-6"
           >
             <div>
               <h2 className="text-base font-bold">Export PDF — File Name</h2>

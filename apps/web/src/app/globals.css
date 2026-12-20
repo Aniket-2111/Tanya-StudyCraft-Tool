@@ -9,8 +9,20 @@
   .dark {
     color-scheme: dark;
   }
+  html,
+  body {
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
   body {
     @apply bg-white text-neutral-950 antialiased dark:bg-neutral-950 dark:text-neutral-50;
+  }
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    touch-action: manipulation;
   }
   *:focus-visible {
     @apply outline-2 outline-offset-2 outline-neutral-900 dark:outline-neutral-100;
@@ -21,20 +33,21 @@
   @apply rounded-xl border border-neutral-200 bg-white transition-colors dark:border-neutral-800 dark:bg-neutral-900;
 }
 
+/* Uses text-base on mobile so iOS Safari does not auto-zoom inputs on focus */
 .sc-input {
-  @apply w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-950 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100 dark:placeholder:text-neutral-500 dark:focus:border-neutral-100 dark:focus:ring-neutral-100;
+  @apply w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-base text-neutral-950 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100 dark:placeholder:text-neutral-500 dark:focus:border-neutral-100 dark:focus:ring-neutral-100 sm:text-sm;
 }
 
 .sc-btn-primary {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg bg-neutral-950 px-4 py-2 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200;
+  @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg bg-neutral-950 px-4 py-2 text-sm font-medium text-white transition hover:bg-neutral-800 active:opacity-85 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 sm:min-h-0;
 }
 
 .sc-btn-secondary {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-900 transition hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800;
+  @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-900 transition hover:bg-neutral-100 active:opacity-85 disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800 sm:min-h-0;
 }
 
 .sc-btn-danger {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg border border-neutral-950 bg-neutral-950 px-4 py-2 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200;
+  @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg border border-neutral-950 bg-neutral-950 px-4 py-2 text-sm font-medium text-white transition hover:bg-neutral-800 active:opacity-85 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 sm:min-h-0;
 }
 
 .sc-badge {

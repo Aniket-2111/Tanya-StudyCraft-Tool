@@ -383,7 +383,7 @@ export default function QuizzesPage() {
         </div>
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {(['library', 'create', 'history'] as const).map((m) => (
           <button
             key={m}

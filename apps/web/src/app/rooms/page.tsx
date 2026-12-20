@@ -168,11 +168,11 @@ export default function StudyRoomsPage() {
             ))}
           </div>
 
-          <div className="flex flex-col items-center justify-center rounded-2xl bg-neutral-950 dark:bg-neutral-900 p-8 text-white">
+          <div className="flex flex-col items-center justify-center rounded-2xl bg-neutral-950 p-6 text-white dark:bg-neutral-900 sm:p-8">
             <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-semibold uppercase tracking-wider">
               {mode === 'focus' ? 'Focus Block' : 'Break Time'}
             </span>
-            <p className="mt-4 font-mono text-6xl font-extrabold tracking-tight sm:text-7xl">
+            <p className="mt-4 font-mono text-5xl font-extrabold tracking-tight sm:text-7xl">
               {formatDuration(secondsLeft)}
             </p>
             <p className="mt-2 text-xs text-neutral-200">

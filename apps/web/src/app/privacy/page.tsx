@@ -165,7 +165,7 @@ export default function PrivacyPage() {
           <p className="text-xs text-neutral-500">
             Import a previously exported StudyCraft backup file. Older schema versions are migrated automatically.
           </p>
-          <div className="flex gap-2 text-xs">
+          <div className="flex flex-wrap gap-3 text-xs">
             <label className="flex items-center gap-1.5">
               <input type="radio" name="restoreMode" checked={restoreMode === 'merge'} onChange={() => setRestoreMode('merge')} />
               Merge with existing

@@ -116,9 +116,9 @@ export default function NotebookCoverPage() {
           </button>
         </div>
 
-        <div className="flex items-center justify-center rounded-xl border border-neutral-200 bg-neutral-100 p-6 dark:border-neutral-800 dark:bg-neutral-900 lg:col-span-7">
+        <div className="flex items-center justify-center rounded-xl border border-neutral-200 bg-neutral-100 p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6 lg:col-span-7">
           <div
-            className={`flex aspect-[210/297] w-full max-w-sm flex-col justify-between p-8 ${
+            className={`flex aspect-[210/297] w-full max-w-sm flex-col justify-between p-5 sm:p-8 ${
               isDark
                 ? 'border-2 border-white bg-neutral-950 text-white'
                 : style === 'bordered'

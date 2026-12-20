@@ -163,7 +163,7 @@ export default function StudentToolsPage() {
           <Minimize2 className="mr-1 inline h-4 w-4" /> Exit Focus Mode
         </button>
         <p className="text-xs font-semibold uppercase tracking-widest text-neutral-400">Deep Focus Mode</p>
-        <p className="mt-4 font-mono text-7xl font-bold sm:text-8xl">{formatDuration(focusSec)}</p>
+        <p className="mt-4 font-mono text-5xl font-bold sm:text-8xl">{formatDuration(focusSec)}</p>
         <p className="mt-6 max-w-md text-center text-sm text-neutral-400">
           {getDailyMotivation(preferences.language)}
         </p>
@@ -372,31 +372,32 @@ export default function StudentToolsPage() {
             </div>
             <div className="space-y-2">
               {courses.map((c, i) => (
-                <div key={i} className="grid grid-cols-12 gap-1.5">
+                <div key={i} className="grid grid-cols-12 items-center gap-1.5">
                   <input
-                    className="sc-input col-span-5 py-1.5 text-xs"
+                    className="sc-input col-span-12 py-1.5 text-xs sm:col-span-5"
                     placeholder="Subject"
                     value={c.name}
                     onChange={(e) => setCourses((p) => p.map((x, idx) => (idx === i ? { ...x, name: e.target.value } : x)))}
                   />
                   <input
                     type="number"
-                    className="sc-input col-span-3 py-1.5 text-xs"
+                    className="sc-input col-span-5 py-1.5 text-xs sm:col-span-3"
                     placeholder="Credits"
                     value={c.credits}
                     onChange={(e) => setCourses((p) => p.map((x, idx) => (idx === i ? { ...x, credits: Number(e.target.value) } : x)))}
                   />
                   <input
                     type="number"
-                    className="sc-input col-span-3 py-1.5 text-xs"
+                    className="sc-input col-span-5 py-1.5 text-xs sm:col-span-3"
                     placeholder="%"
                     value={c.percentOrPoints}
                     onChange={(e) => setCourses((p) => p.map((x, idx) => (idx === i ? { ...x, percentOrPoints: Number(e.target.value) } : x)))}
                   />
                   <button
                     type="button"
+                    aria-label="Remove course"
                     onClick={() => setCourses((p) => p.filter((_, idx) => idx !== i))}
-                    className="col-span-1 flex items-center justify-center text-neutral-400 hover:text-neutral-700"
+                    className="col-span-2 flex h-9 items-center justify-center rounded-lg border border-neutral-200 text-neutral-500 hover:bg-neutral-100 dark:border-neutral-700 sm:col-span-1 sm:border-0"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -463,7 +464,7 @@ export default function StudentToolsPage() {
             <option value="time">Time</option>
             <option value="speed">Speed</option>
           </select>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             <input type="number" className="sc-input" value={unitVal} onChange={(e) => setUnitVal(e.target.value)} />
             <select className="sc-input" value={fromUnit} onChange={(e) => setFromUnit(e.target.value)}>
               {unitOptions.map((u) => <option key={u} value={u}>{u}</option>)}

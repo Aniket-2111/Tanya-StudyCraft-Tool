@@ -380,7 +380,7 @@ export function PdfToolRunner({ tool }: { tool: PdfToolMeta }) {
         <div className="sc-card space-y-5 p-8 text-center">
           <h1 className="text-2xl font-bold">{tool.title}</h1>
           <p className="text-sm text-neutral-500">{tool.description}</p>
-          <p className="font-mono text-6xl font-extrabold text-neutral-900 dark:text-neutral-400">
+          <p className="font-mono text-5xl font-extrabold text-neutral-900 dark:text-neutral-400 sm:text-6xl">
             {formatDuration(timerSec)}
           </p>
           <div className="flex flex-wrap justify-center gap-2">

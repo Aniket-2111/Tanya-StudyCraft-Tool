@@ -185,7 +185,7 @@ export default function PlannerPage() {
         </div>
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {[
           { id: 'tasks', label: `Tasks (${completedTasks}/${tasks.length})` },
           { id: 'timetable', label: `Weekly Timetable (${slots.length})` },

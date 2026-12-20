@@ -35,7 +35,7 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="mx-auto max-w-5xl space-y-10 px-4 py-10 lg:px-8 lg:py-14">
+    <div className="mx-auto max-w-5xl space-y-8 px-4 py-6 sm:space-y-10 sm:py-10 lg:px-8 lg:py-14">
       {/* Simple monochrome hero */}
       <section className="border-b border-neutral-200 pb-10 dark:border-neutral-800">
         <p className="text-xs font-medium uppercase tracking-widest text-neutral-500">
@@ -47,7 +47,7 @@ export default function HomePage() {
         <p className="mt-4 max-w-xl text-base leading-relaxed text-neutral-600 dark:text-neutral-400">
           No accounts, no ads, no clutter, no student database. Open a tool and get straight to work in light or dark mode.
         </p>
-        <div className="mt-7 flex flex-wrap gap-3">
+        <div className="mt-7 grid grid-cols-1 gap-2.5 sm:flex sm:flex-wrap sm:gap-3">
           <Link href="/flow" className="sc-btn-primary px-5 py-2.5">
             Open FLOW Studio
             <ArrowRight className="h-4 w-4" />
