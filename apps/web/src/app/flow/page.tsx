@@ -112,6 +112,7 @@ export default function FlowStudioPage() {
   const filtersActive = hasActiveFilters(filters);
   const activeItem = pages.find((p) => p.id === activePageId) ?? pages[0] ?? null;
   const selectedPages = useMemo(() => pages.filter((p) => p.selected), [pages]);
+  const unselectedCount = pages.length - selectedPages.length;
 
   const studentStampText = useMemo(() => {
     if (!includeStudentStamp) return undefined;
@@ -358,21 +359,21 @@ export default function FlowStudioPage() {
     });
   };
 
-  const handleRemoveSelected = () => {
-    if (selectedPages.length === 0) {
-      toast('Select one or more slides to remove first.', 'info');
+  const handleRemoveUnselected = () => {
+    if (unselectedCount === 0) {
+      toast('Uncheck (deselect) the slides you want to remove first.', 'info');
       return;
     }
-    const keep = pages.filter((p) => !p.selected);
+    const keep = pages.filter((p) => p.selected);
     if (keep.length === 0) {
-      toast('Keep at least one slide in the workspace.', 'error');
+      toast('Keep at least one slide checked in the workspace.', 'error');
       return;
     }
     const removedCount = pages.length - keep.length;
     commitPages(() => keep);
     setLastClickedIdx(null);
     if (!keep.some((p) => p.id === activePageId)) setActivePageId(keep[0].id);
-    toast(`Removed ${removedCount} slide(s) (original PDF untouched).`, 'info');
+    toast(`Removed ${removedCount} deselected slide(s) (original PDF untouched).`, 'info');
   };
 
   const handleRotateSelected = (delta: number) => {
@@ -504,7 +505,7 @@ export default function FlowStudioPage() {
   const firstSheetItems = (selectedPages.length > 0 ? selectedPages : pages).slice(0, grid.rows * grid.cols);
 
   return (
-    <div className="mx-auto max-w-7xl space-y-5 animate-fade-in">
+    <div className="mx-auto max-w-7xl space-y-5 overflow-x-hidden animate-fade-in">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -602,26 +603,26 @@ export default function FlowStudioPage() {
           </button>
         </div>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-12 items-start">
-          {/* LEFT: Page Thumbnails (tall scrollable panel with crisp landscape slides) */}
-          <div className="sc-card flex flex-col gap-3 p-4 lg:col-span-5">
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-12 xl:items-start">
+          {/* LEFT: Page Thumbnails (full-width on portrait/narrow, tall left column on wide desktop) */}
+          <div className="sc-card flex min-w-0 flex-col gap-3 p-4 xl:col-span-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
+              <div className="min-w-0">
                 <h2 className="text-sm font-semibold">Page Thumbnails ({pages.length})</h2>
                 <p className="text-[11px] text-neutral-500">
-                  {selectedPages.length} selected · Drag to reorder · Shift+click to multi-select
+                  {selectedPages.length} kept · {unselectedCount} deselected · Uncheck slides to remove
                 </p>
               </div>
               <button
                 type="button"
-                disabled={selectedPages.length === 0}
-                onClick={handleRemoveSelected}
-                className="sc-btn-danger py-1 px-2.5 text-[11px]"
+                disabled={unselectedCount === 0}
+                onClick={handleRemoveUnselected}
+                className="sc-btn-danger shrink-0 py-1 px-2.5 text-[11px]"
               >
-                <Trash2 className="h-3.5 w-3.5" /> Remove ({selectedPages.length})
+                <Trash2 className="h-3.5 w-3.5" /> Remove Deselected ({unselectedCount})
               </button>
             </div>
-            <div className="grid max-h-[72vh] grid-cols-2 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-3 lg:grid-cols-2">
+            <div className="grid max-h-[55vh] grid-cols-2 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-3 md:grid-cols-4 xl:max-h-[72vh] xl:grid-cols-2">
               {pages.map((item, idx) => (
                 <div
                   key={item.id}
@@ -680,10 +681,10 @@ export default function FlowStudioPage() {
             </div>
           </div>
 
-          {/* RIGHT: Sticky Controls + Live Preview */}
-          <div className="space-y-4 lg:col-span-7 lg:sticky lg:top-16">
+          {/* RIGHT: Controls + Live Preview (full-width on portrait/narrow, sticky on wide desktop) */}
+          <div className="min-w-0 space-y-4 xl:col-span-7 xl:sticky xl:top-16">
             {/* Controls Card */}
-            <div className="sc-card flex flex-col gap-4 p-4">
+            <div className="sc-card flex min-w-0 flex-col gap-4 p-4">
             <div className="grid grid-cols-3 gap-1 rounded-xl bg-neutral-100 p-1 dark:bg-neutral-800">
               {[
                 { id: 'pages', label: 'Pages', icon: Layers },
@@ -764,12 +765,12 @@ export default function FlowStudioPage() {
                 <div className="grid grid-cols-2 gap-1.5">
                   <button
                     type="button"
-                    disabled={selectedPages.length === 0}
-                    onClick={handleRemoveSelected}
+                    disabled={unselectedCount === 0}
+                    onClick={handleRemoveUnselected}
                     className="sc-btn-danger col-span-2 py-2 text-xs"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
-                    Remove Selected ({selectedPages.length})
+                    Remove Deselected ({unselectedCount})
                   </button>
                   <button type="button" onClick={handleReverseOrder} className="sc-btn-secondary py-1.5 text-xs">
                     <ArrowLeftRight className="h-3.5 w-3.5" /> Reverse
