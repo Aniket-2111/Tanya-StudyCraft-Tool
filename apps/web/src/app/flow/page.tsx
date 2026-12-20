@@ -287,6 +287,19 @@ export default function FlowStudioPage() {
     setPages((prev) => prev.map((p) => ({ ...p, selected: !p.selected })));
   };
 
+  const toggleSlideSelection = (slideId: string) => {
+    const idx = pages.findIndex((p) => p.id === slideId);
+    if (idx === -1) return;
+    const willSelect = !pages[idx].selected;
+    setPages((prev) =>
+      prev.map((p) => (p.id === slideId ? { ...p, selected: willSelect } : p))
+    );
+    toast(
+      willSelect ? `Selected slide #${idx + 1} (kept)` : `Deselected slide #${idx + 1} (will remove)`,
+      'info'
+    );
+  };
+
   const handleSelectParity = (parity: 'odd' | 'even') => {
     setPages((prev) =>
       prev.map((p, idx) => ({
@@ -660,6 +673,8 @@ export default function FlowStudioPage() {
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={() => handleDropReorder(idx)}
                   onClick={() => setActivePageId(item.id)}
+                  onDoubleClick={() => toggleSlideSelection(item.id)}
+                  title="Click to preview · Double-click to select/deselect"
                   className={`cursor-pointer rounded-xl border p-1.5 transition ${
                     activeItem?.id === item.id
                       ? 'border-neutral-950 ring-2 ring-neutral-950/20 dark:border-white dark:ring-white/20'
@@ -1177,7 +1192,12 @@ export default function FlowStudioPage() {
                           {firstSheetItems.map((it) => (
                             <div
                               key={it.id}
-                              className="flex items-center justify-center overflow-hidden p-0"
+                              onClick={() => setActivePageId(it.id)}
+                              onDoubleClick={() => toggleSlideSelection(it.id)}
+                              title="Click to inspect · Double-click to deselect/re-select"
+                              className={`flex cursor-pointer items-center justify-center overflow-hidden p-0 transition ${
+                                !it.selected ? 'opacity-35' : ''
+                              }`}
                             >
                               {it.thumbUrl ? (
                                 // eslint-disable-next-line @next/next/no-img-element
@@ -1185,7 +1205,11 @@ export default function FlowStudioPage() {
                                   src={it.thumbUrl}
                                   alt=""
                                   className={`max-h-full max-w-full object-contain ${
-                                    layout.drawBorder ? 'border border-neutral-500' : ''
+                                    layout.drawBorder
+                                      ? activeItem?.id === it.id
+                                        ? 'border-2 border-neutral-950'
+                                        : 'border border-neutral-500'
+                                      : ''
                                   }`}
                                 />
                               ) : (
@@ -1214,7 +1238,7 @@ export default function FlowStudioPage() {
                     );
                   })()}
                   <p className="mt-2 text-center text-[11px] text-neutral-500">
-                    Sheet 1 Preview ({effectiveLayout.paperSize.toUpperCase()} {layout.orientation} · {grid.rows}×{grid.cols} · Margin {layout.marginMm.top}mm · Gutter {layout.bindingGutterMm}mm · {sheetCount} sheet{sheetCount === 1 ? '' : 's'})
+                    Sheet 1 Preview ({effectiveLayout.paperSize.toUpperCase()} {layout.orientation} · {grid.rows}×{grid.cols} · Margin {layout.marginMm.top}mm · Gutter {layout.bindingGutterMm}mm · {sheetCount} sheet{sheetCount === 1 ? '' : 's'}) · Double-click any slide to deselect
                   </p>
                 </div>
               ) : (
@@ -1224,7 +1248,15 @@ export default function FlowStudioPage() {
                       <span className="text-[10px] font-semibold uppercase tracking-wide text-neutral-500">Before</span>
                       {beforeUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={beforeUrl} alt="Original preview" className="max-h-64 rounded border border-neutral-300 bg-white shadow-sm" />
+                        <img
+                          src={beforeUrl}
+                          alt="Original preview"
+                          onDoubleClick={() => activeItem && toggleSlideSelection(activeItem.id)}
+                          title="Double-click to deselect/re-select this slide"
+                          className={`max-h-64 cursor-pointer rounded border border-neutral-300 bg-white shadow-sm transition ${
+                            activeItem && !activeItem.selected ? 'opacity-35' : ''
+                          }`}
+                        />
                       ) : (
                         <p className="py-12 text-xs text-neutral-400">Loading...</p>
                       )}
@@ -1235,7 +1267,15 @@ export default function FlowStudioPage() {
                       <span className="text-[10px] font-semibold uppercase tracking-wide text-neutral-900">After (Export)</span>
                       {afterUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={afterUrl} alt="Filtered preview" className="max-h-64 rounded border border-neutral-300 bg-white shadow-sm" />
+                        <img
+                          src={afterUrl}
+                          alt="Filtered preview"
+                          onDoubleClick={() => activeItem && toggleSlideSelection(activeItem.id)}
+                          title="Double-click to deselect/re-select this slide"
+                          className={`max-h-64 cursor-pointer rounded border border-neutral-300 bg-white shadow-sm transition ${
+                            activeItem && !activeItem.selected ? 'opacity-35' : ''
+                          }`}
+                        />
                       ) : (
                         <p className="py-12 text-xs text-neutral-400">Loading...</p>
                       )}
