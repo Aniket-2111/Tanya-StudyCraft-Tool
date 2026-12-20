@@ -82,7 +82,7 @@ export function NotesScreen({ dark, refreshKey, onChanged }: Props) {
       <ScrollView contentContainerStyle={styles.container}>
         <View style={styles.rowBetween}>
           <Pressable onPress={() => setEditing(null)}>
-            <Text style={{ color: '#6366F1', fontWeight: '700' }}>← Back</Text>
+            <Text style={{ color: '#525252', fontWeight: '700' }}>← Back</Text>
           </Pressable>
           <View style={styles.rowGap}>
             <Pressable
@@ -93,7 +93,7 @@ export function NotesScreen({ dark, refreshKey, onChanged }: Props) {
                 })
               }
             >
-              <Text style={{ color: '#0D9488', fontWeight: '700' }}>Share</Text>
+              <Text style={{ color: '#262626', fontWeight: '700' }}>Share</Text>
             </Pressable>
             <Pressable onPress={saveEditing} style={styles.primaryBtn}>
               <Text style={styles.primaryBtnText}>Save</Text>
@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
   editor: { borderWidth: 1, borderRadius: 12, padding: 14, fontSize: 14, minHeight: 260, textAlignVertical: 'top' },
   card: { borderWidth: 1, borderRadius: 14, padding: 14 },
   cardTitle: { fontSize: 15, fontWeight: '700' },
-  primaryBtn: { backgroundColor: '#4F46E5', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 10 },
-  dangerBtn: { backgroundColor: '#E11D48', paddingHorizontal: 14, paddingVertical: 12, borderRadius: 10, alignItems: 'center' },
+  primaryBtn: { backgroundColor: '#111111', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 10 },
+  dangerBtn: { backgroundColor: '#171717', paddingHorizontal: 14, paddingVertical: 12, borderRadius: 10, alignItems: 'center' },
   primaryBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 13 },
 });

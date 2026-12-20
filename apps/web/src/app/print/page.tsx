@@ -97,19 +97,19 @@ export default function PrintStudioPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6 animate-fade-in">
       <div>
-        <span className="sc-badge bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+        <span className="sc-badge bg-neutral-100 text-neutral-900 dark:bg-neutral-900/60 dark:text-neutral-400">
           <ShieldAlert className="h-3.5 w-3.5" />
           Separate from Local-Only FLOW &amp; TOOLS
         </span>
         <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Print Studio</h1>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-neutral-500">
           Estimate printing specs, sheet counts, and binding costs — then hand off transparently to your chosen print shop or future authorised provider.
         </p>
       </div>
 
       {/* Critical Privacy Exception Banner */}
-      <div className="sc-card flex items-start gap-3 border-amber-200 bg-amber-50/70 p-4 text-xs text-amber-950 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
-        <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+      <div className="sc-card flex items-start gap-3 border-neutral-300 bg-neutral-100/70 p-4 text-xs text-neutral-900 dark:border-neutral-700 dark:bg-neutral-900/30 dark:text-neutral-200">
+        <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-neutral-900" />
         <div className="space-y-1">
           <p className="font-semibold">Honest Quotation &amp; No Fake Checkout Notice</p>
           <p>
@@ -122,44 +122,44 @@ export default function PrintStudioPage() {
       <div className="grid gap-5 lg:grid-cols-12">
         <div className="sc-card space-y-4 p-6 lg:col-span-7">
           <h2 className="flex items-center gap-2 text-base font-bold">
-            <Printer className="h-5 w-5 text-indigo-600" /> Print Configuration
+            <Printer className="h-5 w-5 text-neutral-900" /> Print Configuration
           </h2>
 
           <input ref={fileRef} type="file" accept=".pdf,application/pdf" className="hidden" onChange={handleUpload} />
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 px-4 py-5 text-sm font-medium transition hover:border-indigo-400 dark:border-slate-700"
+            className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-neutral-300 px-4 py-5 text-sm font-medium transition hover:border-neutral-700 dark:border-neutral-700"
           >
-            <Upload className="h-4 w-4 text-indigo-500" />
+            <Upload className="h-4 w-4 text-neutral-700" />
             {fileName ? `${fileName} (${pageCount} pg · ${formatBytes(fileSize)})` : 'Load PDF locally to count pages automatically'}
           </button>
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs text-slate-500">Pages per Copy</label>
+              <label className="mb-1 block text-xs text-neutral-500">Pages per Copy</label>
               <input type="number" min={1} max={5000} className="sc-input" value={pageCount} onChange={(e) => setPageCount(Math.max(1, Number(e.target.value) || 1))} />
             </div>
             <div>
-              <label className="mb-1 block text-xs text-slate-500">Copies</label>
+              <label className="mb-1 block text-xs text-neutral-500">Copies</label>
               <input type="number" min={1} max={100} className="sc-input" value={copies} onChange={(e) => setCopies(Math.max(1, Number(e.target.value) || 1))} />
             </div>
             <div>
-              <label className="mb-1 block text-xs text-slate-500">Print Mode</label>
+              <label className="mb-1 block text-xs text-neutral-500">Print Mode</label>
               <select className="sc-input" value={colorMode} onChange={(e) => setColorMode(e.target.value as PrintColorMode)}>
                 <option value="bw">Black &amp; White (Est. ₹{DEFAULT_PRINT_RATE_CARD.bwPerPage}/pg)</option>
                 <option value="color">Colour (Est. ₹{DEFAULT_PRINT_RATE_CARD.colorPerPage}/pg)</option>
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs text-slate-500">Sides</label>
+              <label className="mb-1 block text-xs text-neutral-500">Sides</label>
               <select className="sc-input" value={sides} onChange={(e) => setSides(e.target.value as PrintSides)}>
                 <option value="double">Double-sided (duplex, 10% est. savings)</option>
                 <option value="single">Single-sided</option>
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs text-slate-500">Paper Type</label>
+              <label className="mb-1 block text-xs text-neutral-500">Paper Type</label>
               <select className="sc-input" value={paperType} onChange={(e) => setPaperType(e.target.value as PrintPaperType)}>
                 <option value="standard-70gsm">Standard 70 GSM</option>
                 <option value="premium-80gsm">Premium 80 GSM (+₹0.50/sheet)</option>
@@ -167,7 +167,7 @@ export default function PrintStudioPage() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs text-slate-500">Binding / Finish</label>
+              <label className="mb-1 block text-xs text-neutral-500">Binding / Finish</label>
               <select className="sc-input" value={binding} onChange={(e) => setBinding(e.target.value as PrintBinding)}>
                 <option value="loose">Loose Sheets (₹0)</option>
                 <option value="staple">Corner Staple (₹15/copy)</option>
@@ -178,10 +178,10 @@ export default function PrintStudioPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs text-slate-500">Delivery PIN Code (format check only)</label>
+            <label className="mb-1 block text-xs text-neutral-500">Delivery PIN Code (format check only)</label>
             <input className="sc-input" maxLength={6} placeholder="e.g., 400001" value={pinCode} onChange={(e) => setPinCode(e.target.value.replace(/\D/g, ''))} />
             {pinStatus && (
-              <p className={`mt-1 text-[11px] ${pinStatus.validFormat ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}`}>
+              <p className={`mt-1 text-[11px] ${pinStatus.validFormat ? 'text-neutral-900 dark:text-neutral-400' : 'text-neutral-700'}`}>
                 {pinStatus.message}
               </p>
             )}
@@ -193,38 +193,38 @@ export default function PrintStudioPage() {
           <div className="space-y-3">
             <h2 className="text-base font-bold">Illustrative Cost Estimate</h2>
             <div className="space-y-2 text-sm">
-              <div className="flex justify-between text-slate-600 dark:text-slate-400">
+              <div className="flex justify-between text-neutral-600 dark:text-neutral-400">
                 <span>Sheets needed</span>
                 <span className="font-medium">{quote.sheetsPerCopy}/copy ({quote.totalSheets} total)</span>
               </div>
-              <div className="flex justify-between text-slate-600 dark:text-slate-400">
+              <div className="flex justify-between text-neutral-600 dark:text-neutral-400">
                 <span>Printing ({quote.totalPagesPrinted} pages)</span>
                 <span>₹{quote.printCost.toFixed(2)}</span>
               </div>
-              <div className="flex justify-between text-slate-600 dark:text-slate-400">
+              <div className="flex justify-between text-neutral-600 dark:text-neutral-400">
                 <span>Paper upgrade</span>
                 <span>₹{quote.paperCost.toFixed(2)}</span>
               </div>
-              <div className="flex justify-between text-slate-600 dark:text-slate-400">
+              <div className="flex justify-between text-neutral-600 dark:text-neutral-400">
                 <span>Binding ({copies}×)</span>
                 <span>₹{quote.bindingCost.toFixed(2)}</span>
               </div>
-              <div className="flex justify-between text-slate-600 dark:text-slate-400">
+              <div className="flex justify-between text-neutral-600 dark:text-neutral-400">
                 <span>Delivery (free above ₹{DEFAULT_PRINT_RATE_CARD.freeDeliveryAbove})</span>
                 <span>{quote.deliveryFee === 0 ? 'Free' : `₹${quote.deliveryFee.toFixed(2)}`}</span>
               </div>
-              <div className="flex justify-between border-t border-slate-200 pt-3 text-lg font-bold dark:border-slate-800">
+              <div className="flex justify-between border-t border-neutral-200 pt-3 text-lg font-bold dark:border-neutral-800">
                 <span>Estimated Total</span>
-                <span className="text-indigo-600 dark:text-indigo-400">₹{quote.totalEstimate.toFixed(2)}</span>
+                <span className="text-neutral-900 dark:text-neutral-400">₹{quote.totalEstimate.toFixed(2)}</span>
               </div>
             </div>
 
-            <label className="mt-4 flex items-start gap-2 rounded-xl bg-slate-50 p-3 text-xs dark:bg-slate-800/60">
+            <label className="mt-4 flex items-start gap-2 rounded-xl bg-neutral-50 p-3 text-xs dark:bg-neutral-800/60">
               <input
                 type="checkbox"
                 checked={consentChecked}
                 onChange={(e) => setConsentChecked(e.target.checked)}
-                className="mt-0.5 rounded accent-indigo-600"
+                className="mt-0.5 rounded accent-neutral-900"
               />
               <span>
                 I understand that sending my PDF or delivery details to any external print shop or provider happens outside StudyCraft under that provider&apos;s own privacy policy.

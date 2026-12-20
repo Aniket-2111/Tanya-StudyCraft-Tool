@@ -538,7 +538,7 @@ export default function PdfStudioPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">{t.nav.pdf}</h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-neutral-500">
             100% browser-side PDF reading, annotation, merging, splitting, rotating, and images-to-PDF.
           </p>
         </div>
@@ -568,12 +568,12 @@ export default function PdfStudioPage() {
               </button>
             )}
           </div>
-          <p className="text-[11px] text-slate-500">Check 2+ PDFs below to merge them locally.</p>
+          <p className="text-[11px] text-neutral-500">Check 2+ PDFs below to merge them locally.</p>
 
           <div className="max-h-[480px] space-y-2 overflow-y-auto">
             {docs.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 p-5 text-center text-xs text-slate-500 dark:border-slate-700">
-                <FileText className="mx-auto mb-2 h-6 w-6 text-slate-400" />
+              <div className="rounded-xl border border-dashed border-neutral-200 p-5 text-center text-xs text-neutral-500 dark:border-neutral-700">
+                <FileText className="mx-auto mb-2 h-6 w-6 text-neutral-400" />
                 Import a PDF or convert images to get started.
               </div>
             ) : (
@@ -584,8 +584,8 @@ export default function PdfStudioPage() {
                     key={d.id}
                     className={`rounded-xl border p-2.5 transition ${
                       activeId === d.id
-                        ? 'border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/30'
-                        : 'border-slate-200 dark:border-slate-800'
+                        ? 'border-neutral-700 bg-neutral-100/70 dark:bg-neutral-900/30'
+                        : 'border-neutral-200 dark:border-neutral-800'
                     }`}
                   >
                     <div className="flex items-start gap-2">
@@ -598,7 +598,7 @@ export default function PdfStudioPage() {
                             checked ? prev.filter((x) => x !== d.id) : [...prev, d.id]
                           )
                         }
-                        className="mt-1 rounded accent-indigo-600"
+                        className="mt-1 rounded accent-neutral-900"
                       />
                       <button
                         type="button"
@@ -606,11 +606,11 @@ export default function PdfStudioPage() {
                         className="min-w-0 flex-1 text-left"
                       >
                         <p className="truncate text-xs font-semibold">{d.title}</p>
-                        <p className="text-[10px] text-slate-500">
+                        <p className="text-[10px] text-neutral-500">
                           {d.pageCount} pg · {formatBytes(d.fileSize)}
                         </p>
                       </button>
-                      <button type="button" onClick={() => deleteDoc(d.id)} className="text-slate-400 hover:text-rose-500">
+                      <button type="button" onClick={() => deleteDoc(d.id)} className="text-neutral-400 hover:text-neutral-700">
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
@@ -624,23 +624,23 @@ export default function PdfStudioPage() {
         {/* Viewer */}
         <div className="sc-card flex flex-col gap-3 p-4 lg:col-span-6">
           {!activeDoc ? (
-            <div className="flex min-h-[420px] flex-col items-center justify-center text-center text-slate-500">
-              <FileText className="mb-3 h-10 w-10 text-slate-300" />
+            <div className="flex min-h-[420px] flex-col items-center justify-center text-center text-neutral-500">
+              <FileText className="mb-3 h-10 w-10 text-neutral-300" />
               <p className="text-sm font-medium">Select or import a PDF to begin studying</p>
-              <p className="mt-1 max-w-sm text-xs text-slate-400">
+              <p className="mt-1 max-w-sm text-xs text-neutral-400">
                 Files stay strictly on your device inside IndexedDB. Nothing is uploaded to a server.
               </p>
             </div>
           ) : (
             <>
               {/* Toolbar */}
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-100 p-2 dark:bg-slate-800/80">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-neutral-100 p-2 dark:bg-neutral-800/80">
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
                     disabled={pageNum <= 1}
                     onClick={() => setPageNum((p) => Math.max(1, p - 1))}
-                    className="rounded-lg p-1.5 hover:bg-white disabled:opacity-40 dark:hover:bg-slate-700"
+                    className="rounded-lg p-1.5 hover:bg-white disabled:opacity-40 dark:hover:bg-neutral-700"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
@@ -651,28 +651,28 @@ export default function PdfStudioPage() {
                     type="button"
                     disabled={pageNum >= activeDoc.pageCount}
                     onClick={() => setPageNum((p) => Math.min(activeDoc.pageCount, p + 1))}
-                    className="rounded-lg p-1.5 hover:bg-white disabled:opacity-40 dark:hover:bg-slate-700"
+                    className="rounded-lg p-1.5 hover:bg-white disabled:opacity-40 dark:hover:bg-neutral-700"
                   >
                     <ChevronRight className="h-4 w-4" />
                   </button>
                 </div>
 
                 <div className="flex items-center gap-1">
-                  <button type="button" onClick={() => setZoom((z) => Math.max(0.6, z - 0.15))} className="rounded-lg p-1.5 hover:bg-white dark:hover:bg-slate-700">
+                  <button type="button" onClick={() => setZoom((z) => Math.max(0.6, z - 0.15))} className="rounded-lg p-1.5 hover:bg-white dark:hover:bg-neutral-700">
                     <ZoomOut className="h-4 w-4" />
                   </button>
                   <span className="text-xs font-medium">{Math.round(zoom * 100)}%</span>
-                  <button type="button" onClick={() => setZoom((z) => Math.min(2.2, z + 0.15))} className="rounded-lg p-1.5 hover:bg-white dark:hover:bg-slate-700">
+                  <button type="button" onClick={() => setZoom((z) => Math.min(2.2, z + 0.15))} className="rounded-lg p-1.5 hover:bg-white dark:hover:bg-neutral-700">
                     <ZoomIn className="h-4 w-4" />
                   </button>
-                  <button type="button" onClick={toggleBookmark} title="Bookmark page" className="rounded-lg p-1.5 hover:bg-white dark:hover:bg-slate-700">
-                    {isBookmarked ? <BookmarkCheck className="h-4 w-4 text-amber-500" /> : <Bookmark className="h-4 w-4" />}
+                  <button type="button" onClick={toggleBookmark} title="Bookmark page" className="rounded-lg p-1.5 hover:bg-white dark:hover:bg-neutral-700">
+                    {isBookmarked ? <BookmarkCheck className="h-4 w-4 text-neutral-700" /> : <Bookmark className="h-4 w-4" />}
                   </button>
                   <button
                     type="button"
                     title="Download current PDF"
                     onClick={() => activeBytes && downloadBytes(activeBytes, activeDoc.fileName, 'application/pdf')}
-                    className="rounded-lg p-1.5 hover:bg-white dark:hover:bg-slate-700"
+                    className="rounded-lg p-1.5 hover:bg-white dark:hover:bg-neutral-700"
                   >
                     <Download className="h-4 w-4" />
                   </button>
@@ -682,7 +682,7 @@ export default function PdfStudioPage() {
               {/* Text search bar */}
               <div className="flex gap-2">
                 <div className="relative flex-1">
-                  <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
+                  <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-neutral-400" />
                   <input
                     className="sc-input py-1.5 pl-8 text-xs"
                     placeholder="Search embedded text in PDF..."
@@ -697,14 +697,14 @@ export default function PdfStudioPage() {
               </div>
               {searchMatches.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                  <span className="text-slate-500">Matches:</span>
+                  <span className="text-neutral-500">Matches:</span>
                   {searchMatches.map((p) => (
                     <button
                       key={p}
                       type="button"
                       onClick={() => setPageNum(p)}
                       className={`rounded px-2 py-0.5 font-medium ${
-                        p === pageNum ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800'
+                        p === pageNum ? 'bg-neutral-950 text-white dark:bg-white dark:text-neutral-950' : 'bg-neutral-100 dark:bg-neutral-800'
                       }`}
                     >
                       p.{p}
@@ -714,18 +714,18 @@ export default function PdfStudioPage() {
               )}
 
               {/* Canvas area */}
-              <div className="flex max-h-[540px] min-h-[340px] items-start justify-center overflow-auto rounded-xl border border-slate-200 bg-slate-200/70 p-4 dark:border-slate-800 dark:bg-slate-950">
+              <div className="flex max-h-[540px] min-h-[340px] items-start justify-center overflow-auto rounded-xl border border-neutral-200 bg-neutral-200/70 p-4 dark:border-neutral-800 dark:bg-neutral-950">
                 {loadingPdf ? (
-                  <p className="py-20 text-sm text-slate-500">Rendering PDF locally...</p>
+                  <p className="py-20 text-sm text-neutral-500">Rendering PDF locally...</p>
                 ) : pdfError ? (
-                  <p className="max-w-sm py-16 text-center text-sm text-rose-600">{pdfError}</p>
+                  <p className="max-w-sm py-16 text-center text-sm text-neutral-900">{pdfError}</p>
                 ) : (
-                  <canvas ref={canvasRef} className="max-w-full rounded shadow-md" />
+                  <canvas ref={canvasRef} className="max-w-full rounded shadow-none" />
                 )}
               </div>
 
               {hasEmbeddedText === false && (
-                <p className="rounded-xl bg-amber-50 px-3 py-2 text-[11px] text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+                <p className="rounded-xl bg-neutral-100 px-3 py-2 text-[11px] text-neutral-900 dark:bg-neutral-900/40 dark:text-neutral-400">
                   No embedded text detected on this page. Scanned/image-only PDFs are not searchable because OCR is not built into the offline browser viewer.
                 </p>
               )}
@@ -736,16 +736,16 @@ export default function PdfStudioPage() {
         {/* Page tools & annotations */}
         <div className="sc-card flex flex-col gap-4 p-4 lg:col-span-3">
           {!activeDoc ? (
-            <p className="text-xs text-slate-500">Open a PDF to use page editor tools, bookmarks, highlights, and notes.</p>
+            <p className="text-xs text-neutral-500">Open a PDF to use page editor tools, bookmarks, highlights, and notes.</p>
           ) : (
             <>
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Page Editor (pdf-lib)</h3>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-400">Page Editor (pdf-lib)</h3>
                 <div className="mt-2 grid grid-cols-2 gap-1.5">
                   <button type="button" disabled={busyTool} onClick={handleRotate} className="sc-btn-secondary py-1.5 text-[11px]">
                     <RotateCw className="h-3.5 w-3.5" /> Rotate
                   </button>
-                  <button type="button" disabled={busyTool} onClick={handleRemovePage} className="sc-btn-secondary py-1.5 text-[11px] text-rose-500">
+                  <button type="button" disabled={busyTool} onClick={handleRemovePage} className="sc-btn-secondary py-1.5 text-[11px] text-neutral-700">
                     <Trash2 className="h-3.5 w-3.5" /> Remove
                   </button>
                   <button type="button" disabled={busyTool || pageNum <= 1} onClick={() => handleMovePage(-1)} className="sc-btn-secondary py-1.5 text-[11px]">
@@ -757,7 +757,7 @@ export default function PdfStudioPage() {
                 </div>
 
                 <div className="mt-3 space-y-1.5">
-                  <label className="text-[11px] text-slate-500">Extract range (e.g., 1-2, 4)</label>
+                  <label className="text-[11px] text-neutral-500">Extract range (e.g., 1-2, 4)</label>
                   <div className="flex gap-1.5">
                     <input className="sc-input py-1 text-xs" value={rangeSpec} onChange={(e) => setRangeSpec(e.target.value)} />
                     <button type="button" disabled={busyTool} onClick={handleExtractRange} className="sc-btn-secondary py-1 px-2.5 text-xs">
@@ -776,8 +776,8 @@ export default function PdfStudioPage() {
                 </div>
               </div>
 
-              <div className="border-t border-slate-200 pt-3 dark:border-slate-800">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Text Actions</h3>
+              <div className="border-t border-neutral-200 pt-3 dark:border-neutral-800">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-400">Text Actions</h3>
                 <div className="mt-2 flex flex-col gap-1.5">
                   <button type="button" onClick={sendTextToNotes} className="sc-btn-secondary py-1.5 text-xs">
                     <NotebookPen className="h-3.5 w-3.5" /> Save Page Text to Notes
@@ -788,20 +788,20 @@ export default function PdfStudioPage() {
                 </div>
               </div>
 
-              <div className="border-t border-slate-200 pt-3 dark:border-slate-800">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              <div className="border-t border-neutral-200 pt-3 dark:border-neutral-800">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-400">
                   Bookmarks ({activeDoc.bookmarks.length})
                 </h3>
                 <div className="mt-1.5 flex flex-wrap gap-1">
                   {activeDoc.bookmarks.length === 0 ? (
-                    <span className="text-[11px] text-slate-400">None yet</span>
+                    <span className="text-[11px] text-neutral-400">None yet</span>
                   ) : (
                     activeDoc.bookmarks.map((p) => (
                       <button
                         key={p}
                         type="button"
                         onClick={() => setPageNum(p)}
-                        className="rounded-md bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800 dark:bg-amber-950 dark:text-amber-300"
+                        className="rounded-md bg-neutral-100 px-2 py-0.5 text-[11px] font-medium text-neutral-900 dark:bg-neutral-900 dark:text-neutral-400"
                       >
                         p.{p}
                       </button>
@@ -810,8 +810,8 @@ export default function PdfStudioPage() {
                 </div>
               </div>
 
-              <div className="border-t border-slate-200 pt-3 dark:border-slate-800">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Highlights (Page {pageNum})</h3>
+              <div className="border-t border-neutral-200 pt-3 dark:border-neutral-800">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-400">Highlights (Page {pageNum})</h3>
                 <div className="mt-1.5 flex gap-1.5">
                   <input className="sc-input py-1 text-xs" placeholder="Quote to highlight..." value={highlightInput} onChange={(e) => setHighlightInput(e.target.value)} />
                   <button type="button" onClick={addHighlight} className="sc-btn-secondary py-1 px-2 text-xs">Add</button>
@@ -820,15 +820,15 @@ export default function PdfStudioPage() {
                   {activeDoc.highlights
                     .filter((h) => h.page === pageNum)
                     .map((h) => (
-                      <p key={h.id} className="rounded bg-amber-100/80 px-2 py-1 text-[11px] text-amber-950 dark:bg-amber-900/40 dark:text-amber-100">
+                      <p key={h.id} className="rounded bg-neutral-100/80 px-2 py-1 text-[11px] text-neutral-900 dark:bg-neutral-900/40 dark:text-neutral-200">
                         “{h.quote}”
                       </p>
                     ))}
                 </div>
               </div>
 
-              <div className="border-t border-slate-200 pt-3 dark:border-slate-800">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Page Notes (Page {pageNum})</h3>
+              <div className="border-t border-neutral-200 pt-3 dark:border-neutral-800">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-400">Page Notes (Page {pageNum})</h3>
                 <div className="mt-1.5 flex gap-1.5">
                   <input className="sc-input py-1 text-xs" placeholder="Add study note..." value={noteInput} onChange={(e) => setNoteInput(e.target.value)} />
                   <button type="button" onClick={addPageNote} className="sc-btn-secondary py-1 px-2 text-xs">Save</button>
@@ -837,7 +837,7 @@ export default function PdfStudioPage() {
                   {activeDoc.pageNotes
                     .filter((n) => n.page === pageNum)
                     .map((n) => (
-                      <p key={n.id} className="rounded bg-slate-100 px-2 py-1 text-[11px] dark:bg-slate-800">
+                      <p key={n.id} className="rounded bg-neutral-100 px-2 py-1 text-[11px] dark:bg-neutral-800">
                         {n.text}
                       </p>
                     ))}

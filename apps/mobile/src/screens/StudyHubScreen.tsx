@@ -277,7 +277,7 @@ export function StudyHubScreen({ dark, refreshKey, onChanged }: Props) {
           <Pressable
             key={tab.id}
             onPress={() => setSection(tab.id)}
-            style={[styles.tab, section === tab.id && { backgroundColor: '#4F46E5' }]}
+            style={[styles.tab, section === tab.id && { backgroundColor: '#111111' }]}
           >
             <Text style={{ color: section === tab.id ? '#FFFFFF' : palette.textMuted, fontWeight: '700', fontSize: 12 }}>
               {tab.label}
@@ -286,7 +286,7 @@ export function StudyHubScreen({ dark, refreshKey, onChanged }: Props) {
         ))}
       </ScrollView>
 
-      {busy && <ActivityIndicator color="#4F46E5" size="small" />}
+      {busy && <ActivityIndicator color="#111111" size="small" />}
 
       {section === 'pdfs' && (
         <View style={{ gap: 10 }}>
@@ -309,11 +309,11 @@ export function StudyHubScreen({ dark, refreshKey, onChanged }: Props) {
                 <View style={{ flexDirection: 'row', gap: 14, marginTop: 8 }}>
                   {doc.localUri && (
                     <Pressable onPress={() => shareUri(doc.localUri!, doc.title)}>
-                      <Text style={{ color: '#4F46E5', fontWeight: '700', fontSize: 12 }}>Share / Open</Text>
+                      <Text style={{ color: '#111111', fontWeight: '700', fontSize: 12 }}>Share / Open</Text>
                     </Pressable>
                   )}
                   <Pressable onPress={() => removePdf(doc)}>
-                    <Text style={{ color: '#E11D48', fontWeight: '700', fontSize: 12 }}>Delete</Text>
+                    <Text style={{ color: '#171717', fontWeight: '700', fontSize: 12 }}>Delete</Text>
                   </Pressable>
                 </View>
               </View>
@@ -334,7 +334,7 @@ export function StudyHubScreen({ dark, refreshKey, onChanged }: Props) {
                 <Pressable
                   key={n}
                   onPress={() => setNUp(n)}
-                  style={[styles.chip, nUp === n && { backgroundColor: '#4F46E5' }]}
+                  style={[styles.chip, nUp === n && { backgroundColor: '#111111' }]}
                 >
                   <Text style={{ color: nUp === n ? '#FFFFFF' : palette.text, fontWeight: '700', fontSize: 12 }}>
                     {n}-up
@@ -369,7 +369,7 @@ export function StudyHubScreen({ dark, refreshKey, onChanged }: Props) {
       {section === 'print' && (
         <View style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border, gap: 10 }]}>
           <Text style={[styles.cardTitle, { color: palette.text }]}>Print Estimate (Illustrative)</Text>
-          <Text style={{ fontSize: 11, color: '#B45309' }}>
+          <Text style={{ fontSize: 11, color: '#525252' }}>
             B&amp;W double-sided + wire spiral estimate only. No live print checkout or document upload happens here.
           </Text>
           <View style={styles.rowGap}>
@@ -388,7 +388,7 @@ export function StudyHubScreen({ dark, refreshKey, onChanged }: Props) {
               style={[styles.input, { flex: 1, color: palette.text, borderColor: palette.border }]}
             />
           </View>
-          <Text style={{ color: '#4F46E5', fontSize: 22, fontWeight: '800' }}>
+          <Text style={{ color: '#111111', fontSize: 22, fontWeight: '800' }}>
             Est. ₹{printQuote.totalEstimate.toFixed(2)}
           </Text>
           <Text style={{ fontSize: 12, color: palette.textMuted }}>
@@ -456,13 +456,13 @@ const styles = StyleSheet.create({
   container: { padding: 16, paddingBottom: 32, gap: 12 },
   heading: { fontSize: 22, fontWeight: '800' },
   tabs: { flexDirection: 'row', gap: 8 },
-  tab: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10, backgroundColor: '#E2E8F0' },
-  chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 8, backgroundColor: '#E2E8F0' },
+  tab: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10, backgroundColor: '#E5E5E5' },
+  chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 8, backgroundColor: '#E5E5E5' },
   toolBtn: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10 },
   rowGap: { flexDirection: 'row', gap: 8, alignItems: 'center' },
   input: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14 },
   card: { borderWidth: 1, borderRadius: 14, padding: 14 },
   cardTitle: { fontSize: 15, fontWeight: '700' },
-  primaryBtn: { backgroundColor: '#4F46E5', paddingHorizontal: 16, paddingVertical: 12, borderRadius: 12, alignItems: 'center' },
+  primaryBtn: { backgroundColor: '#111111', paddingHorizontal: 16, paddingVertical: 12, borderRadius: 12, alignItems: 'center' },
   primaryBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 13 },
 });

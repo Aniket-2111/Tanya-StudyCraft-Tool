@@ -140,24 +140,24 @@ export default function AITutorPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-6 animate-fade-in">
       <div>
-        <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+        <div className="inline-flex items-center gap-1.5 rounded-full bg-neutral-100 px-3 py-1 text-xs font-medium text-neutral-900 dark:bg-neutral-900/60 dark:text-neutral-400">
           <BrainCircuit className="h-3.5 w-3.5" />
           Optional Serverless Gateway
         </div>
         <h1 className="mt-2 text-2xl font-bold tracking-tight">{t.tutor.title}</h1>
-        <p className="text-sm text-slate-500">{t.tutor.subtitle}</p>
+        <p className="text-sm text-neutral-500">{t.tutor.subtitle}</p>
       </div>
 
       {/* Config status banner */}
       {status.checked && !status.configured && (
-        <div className="sc-card flex items-start gap-3 border-amber-200 bg-amber-50/70 p-4 dark:border-amber-900 dark:bg-amber-950/30">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
+        <div className="sc-card flex items-start gap-3 border-neutral-300 bg-neutral-100/70 p-4 dark:border-neutral-700 dark:bg-neutral-900/30">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-neutral-900 dark:text-neutral-400" />
           <div className="text-sm">
-            <p className="font-semibold text-amber-900 dark:text-amber-200">{t.tutor.unconfiguredTitle}</p>
-            <p className="mt-1 text-xs text-amber-800/90 dark:text-amber-300/90">
+            <p className="font-semibold text-neutral-900 dark:text-neutral-200">{t.tutor.unconfiguredTitle}</p>
+            <p className="mt-1 text-xs text-neutral-900 dark:text-neutral-400">
               {t.tutor.unconfiguredBody} To enable it on Vercel or locally, set{' '}
-              <code className="rounded bg-amber-100 px-1 py-0.5 font-mono dark:bg-amber-900/50">AI_PROVIDER</code> and{' '}
-              <code className="rounded bg-amber-100 px-1 py-0.5 font-mono dark:bg-amber-900/50">AI_API_KEY</code>{' '}
+              <code className="rounded bg-neutral-100 px-1 py-0.5 font-mono dark:bg-neutral-900/50">AI_PROVIDER</code> and{' '}
+              <code className="rounded bg-neutral-100 px-1 py-0.5 font-mono dark:bg-neutral-900/50">AI_API_KEY</code>{' '}
               (server-side only — never prefixed with <code>NEXT_PUBLIC_</code>).
             </p>
           </div>
@@ -165,7 +165,7 @@ export default function AITutorPage() {
       )}
 
       {status.checked && status.configured && (
-        <div className="sc-card flex items-center gap-2 border-emerald-200 bg-emerald-50/70 px-4 py-2.5 text-xs text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-300">
+        <div className="sc-card flex items-center gap-2 border-neutral-300 bg-neutral-100/70 px-4 py-2.5 text-xs text-neutral-900 dark:border-neutral-700 dark:bg-neutral-900/30 dark:text-neutral-400">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>
             AI gateway configured ({status.provider} · {status.model}). Explicit consent is still required before every send.
@@ -176,7 +176,7 @@ export default function AITutorPage() {
       <div className="sc-card space-y-4 p-5">
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-500">Study Mode</label>
+            <label className="mb-1 block text-xs font-medium text-neutral-500">Study Mode</label>
             <select className="sc-input" value={mode} onChange={(e) => setMode(e.target.value as AITaskMode)}>
               {TASK_MODES.map((m) => (
                 <option key={m.id} value={m.id}>{m.label}</option>
@@ -184,13 +184,13 @@ export default function AITutorPage() {
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-500">Subject (optional)</label>
+            <label className="mb-1 block text-xs font-medium text-neutral-500">Subject (optional)</label>
             <input className="sc-input" placeholder="e.g., Biology, Calculus, History" value={subject} onChange={(e) => setSubject(e.target.value)} />
           </div>
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-500">Your Prompt / Question</label>
+          <label className="mb-1 block text-xs font-medium text-neutral-500">Your Prompt / Question</label>
           <textarea
             className="sc-input"
             rows={4}
@@ -199,19 +199,19 @@ export default function AITutorPage() {
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
           />
-          <p className="mt-1 text-right text-[11px] text-slate-400">
+          <p className="mt-1 text-right text-[11px] text-neutral-400">
             {prompt.length} / {MAX_AI_PROMPT_CHARS}
           </p>
         </div>
 
         <div>
           <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-            <label className="text-xs font-medium text-slate-500">{t.tutor.contextLabel}</label>
+            <label className="text-xs font-medium text-neutral-500">{t.tutor.contextLabel}</label>
             {notes.length > 0 && (
               <select
                 value={selectedNoteId}
                 onChange={(e) => handleSelectNote(e.target.value)}
-                className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] dark:border-slate-700 dark:bg-slate-800"
+                className="rounded-lg border border-neutral-200 bg-white px-2 py-1 text-[11px] dark:border-neutral-700 dark:bg-neutral-800"
               >
                 <option value="">Attach from My Notes...</option>
                 {notes.map((n) => (
@@ -231,8 +231,8 @@ export default function AITutorPage() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <span className="flex items-center gap-1.5 text-xs text-slate-500">
-            <ShieldCheck className="h-4 w-4 text-emerald-500" />
+          <span className="flex items-center gap-1.5 text-xs text-neutral-500">
+            <ShieldCheck className="h-4 w-4 text-neutral-700" />
             Nothing leaves your device until you confirm consent.
           </span>
           <button
@@ -251,8 +251,8 @@ export default function AITutorPage() {
         <div className="sc-card p-5 animate-fade-in">
           {response.ok && response.content ? (
             <>
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 dark:border-slate-800">
-                <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 pb-3 dark:border-neutral-800">
+                <span className="text-xs font-semibold text-neutral-900 dark:text-neutral-400">
                   AI Response ({response.provider} · {response.model})
                 </span>
                 <button type="button" onClick={saveAnswerAsNote} className="sc-btn-secondary py-1.5 text-xs">
@@ -263,9 +263,9 @@ export default function AITutorPage() {
               <SafeMarkdown content={response.content} />
             </>
           ) : (
-            <div className="text-sm text-rose-600 dark:text-rose-400">
+            <div className="text-sm text-neutral-900 dark:text-neutral-400">
               <p className="font-semibold">{response.error || 'AI Tutor unavailable'}</p>
-              {response.message && <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{response.message}</p>}
+              {response.message && <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-400">{response.message}</p>}
             </div>
           )}
         </div>
@@ -273,22 +273,22 @@ export default function AITutorPage() {
 
       {/* Explicit Consent Modal */}
       {consentModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/60 p-4 backdrop-blur-sm">
           <div className="sc-card max-w-md space-y-4 p-6 animate-fade-in">
             <div className="flex items-start gap-3">
-              <ShieldCheck className="h-6 w-6 shrink-0 text-indigo-600" />
+              <ShieldCheck className="h-6 w-6 shrink-0 text-neutral-900" />
               <div>
                 <h2 className="text-base font-bold">{t.tutor.consentTitle}</h2>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                <p className="mt-1 text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">
                   {t.tutor.consentBody}
                 </p>
               </div>
             </div>
-            <div className="rounded-xl bg-slate-50 p-3 text-xs dark:bg-slate-800/70">
+            <div className="rounded-xl bg-neutral-50 p-3 text-xs dark:bg-neutral-800/70">
               <p className="font-semibold">Content being sent:</p>
-              <p className="mt-1 line-clamp-3 text-slate-600 dark:text-slate-300">{prompt}</p>
+              <p className="mt-1 line-clamp-3 text-neutral-600 dark:text-neutral-300">{prompt}</p>
               {contextText.trim() && (
-                <p className="mt-1 text-[11px] text-amber-700 dark:text-amber-300">
+                <p className="mt-1 text-[11px] text-neutral-900 dark:text-neutral-400">
                   + {contextText.trim().length} characters of attached context text
                 </p>
               )}

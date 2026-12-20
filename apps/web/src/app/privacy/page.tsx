@@ -85,15 +85,15 @@ export default function PrivacyPage() {
     <div className="mx-auto max-w-4xl space-y-6 animate-fade-in">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">{t.privacy.title}</h1>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-neutral-500">
           Transparent local-first data controls, backups, and honest privacy disclosures.
         </p>
       </div>
 
       {/* Honest Data Loss Warning */}
-      <div className="sc-card flex items-start gap-3 border-amber-200 bg-amber-50/70 p-5 dark:border-amber-900 dark:bg-amber-950/30">
-        <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
-        <div className="text-sm text-amber-950 dark:text-amber-100">
+      <div className="sc-card flex items-start gap-3 border-neutral-300 bg-neutral-100/70 p-5 dark:border-neutral-700 dark:bg-neutral-900/30">
+        <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-neutral-900 dark:text-neutral-400" />
+        <div className="text-sm text-neutral-900 dark:text-neutral-200">
           <p className="font-semibold">Important Local Storage Warning</p>
           <p className="mt-1 text-xs leading-relaxed opacity-90">{t.privacy.localWarning}</p>
         </div>
@@ -102,16 +102,16 @@ export default function PrivacyPage() {
       {/* Storage Usage */}
       <div className="sc-card space-y-4 p-6">
         <div className="flex items-center gap-2">
-          <HardDrive className="h-5 w-5 text-indigo-600" />
+          <HardDrive className="h-5 w-5 text-neutral-900" />
           <h2 className="text-base font-bold">{t.privacy.storageUsage}</h2>
         </div>
         {!usage ? (
-          <p className="text-sm text-slate-500">Measuring local storage...</p>
+          <p className="text-sm text-neutral-500">Measuring local storage...</p>
         ) : (
           <>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p className="text-2xl font-bold">{formatBytes(usage.totalBytesEstimate)}</p>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-neutral-500">
                 {usage.quotaBytesEstimate
                   ? `Estimated browser quota: ${formatBytes(usage.quotaBytesEstimate)}`
                   : 'Browser quota estimate unavailable'}
@@ -121,13 +121,13 @@ export default function PrivacyPage() {
               {Object.entries(usage.counts)
                 .filter(([k]) => k !== 'preferences')
                 .map(([store, count]) => (
-                  <div key={store} className="rounded-xl bg-slate-50 px-3 py-2 text-xs dark:bg-slate-800/60">
-                    <span className="capitalize text-slate-500">{store}</span>
+                  <div key={store} className="rounded-xl bg-neutral-50 px-3 py-2 text-xs dark:bg-neutral-800/60">
+                    <span className="capitalize text-neutral-500">{store}</span>
                     <p className="text-base font-bold">{count}</p>
                   </div>
                 ))}
-              <div className="rounded-xl bg-indigo-50 px-3 py-2 text-xs dark:bg-indigo-950/40">
-                <span className="text-indigo-700 dark:text-indigo-300">PDF Blobs</span>
+              <div className="rounded-xl bg-neutral-100 px-3 py-2 text-xs dark:bg-neutral-900/40">
+                <span className="text-neutral-900 dark:text-neutral-400">PDF Blobs</span>
                 <p className="text-base font-bold">
                   {usage.pdfBlobCount} <span className="text-xs font-normal">({formatBytes(usage.pdfBlobBytes)})</span>
                 </p>
@@ -141,14 +141,14 @@ export default function PrivacyPage() {
       <div className="grid gap-4 md:grid-cols-2">
         <div className="sc-card space-y-4 p-6">
           <h2 className="flex items-center gap-2 text-base font-bold">
-            <Download className="h-5 w-5 text-emerald-600" />
+            <Download className="h-5 w-5 text-neutral-900" />
             {t.privacy.exportBackup}
           </h2>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-neutral-500">
             Downloads a validated JSON backup containing notes, subjects, quizzes, attempts, flashcards, tasks, timetable, exams, study history, and settings.
           </p>
           <label className="flex items-center gap-2 text-xs">
-            <input type="checkbox" checked={includePdfs} onChange={(e) => setIncludePdfs(e.target.checked)} className="rounded accent-indigo-600" />
+            <input type="checkbox" checked={includePdfs} onChange={(e) => setIncludePdfs(e.target.checked)} className="rounded accent-neutral-900" />
             Include PDF binary files (may produce large JSON files)
           </label>
           <button type="button" disabled={busy} onClick={handleExport} className="sc-btn-primary w-full">
@@ -159,10 +159,10 @@ export default function PrivacyPage() {
 
         <div className="sc-card space-y-4 p-6">
           <h2 className="flex items-center gap-2 text-base font-bold">
-            <Upload className="h-5 w-5 text-sky-600" />
+            <Upload className="h-5 w-5 text-neutral-900" />
             {t.privacy.restoreBackup}
           </h2>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-neutral-500">
             Import a previously exported StudyCraft backup file. Older schema versions are migrated automatically.
           </p>
           <div className="flex gap-2 text-xs">
@@ -184,9 +184,9 @@ export default function PrivacyPage() {
       </div>
 
       {/* Honest Policy Notice */}
-      <div className="sc-card space-y-3 p-6 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-        <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
-          <ShieldCheck className="h-5 w-5 text-emerald-600" />
+      <div className="sc-card space-y-3 p-6 text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">
+        <h2 className="flex items-center gap-2 text-base font-bold text-neutral-900 dark:text-white">
+          <ShieldCheck className="h-5 w-5 text-neutral-900" />
           Honest Privacy & Hosting Disclosure
         </h2>
         <ul className="list-disc space-y-1.5 pl-5">
@@ -209,14 +209,14 @@ export default function PrivacyPage() {
       </div>
 
       {/* Clear All Data */}
-      <div className="sc-card border-rose-200 p-6 dark:border-rose-900/60">
+      <div className="sc-card border-neutral-300 p-6 dark:border-neutral-700/60">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="flex items-center gap-2 text-base font-bold text-rose-700 dark:text-rose-400">
+            <h2 className="flex items-center gap-2 text-base font-bold text-neutral-900 dark:text-neutral-400">
               <Database className="h-5 w-5" />
               {t.privacy.clearAllData}
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-neutral-500">
               Permanently deletes all local notes, PDFs, quizzes, flashcards, schedules, and settings from this browser.
             </p>
           </div>
@@ -228,7 +228,7 @@ export default function PrivacyPage() {
           )}
         </div>
         {confirmClear && (
-          <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl bg-rose-50 p-3 dark:bg-rose-950/30">
+          <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl bg-neutral-100 p-3 dark:bg-neutral-900/30">
             <input
               className="sc-input max-w-xs py-1.5 text-xs"
               placeholder='Type "DELETE" to confirm'

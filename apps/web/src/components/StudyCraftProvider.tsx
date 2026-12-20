@@ -168,12 +168,12 @@ export function StudyCraftProvider({ children }: { children: React.ReactNode }) 
         {toasts.map((item) => (
           <div
             key={item.id}
-            className={`pointer-events-auto animate-fade-in rounded-xl border px-4 py-2.5 text-sm font-medium shadow-lg ${
+            className={`pointer-events-auto animate-fade-in rounded-xl border px-4 py-2.5 text-sm font-medium shadow-none ${
               item.tone === 'success'
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100'
+                ? 'border-neutral-300 bg-neutral-100 text-neutral-900 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200'
                 : item.tone === 'error'
-                ? 'border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-800 dark:bg-rose-950 dark:text-rose-100'
-                : 'border-slate-200 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100'
+                ? 'border-neutral-300 bg-neutral-100 text-neutral-900 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200'
+                : 'border-neutral-200 bg-white text-neutral-900 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100'
             }`}
           >
             {item.text}

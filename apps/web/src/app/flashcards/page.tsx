@@ -175,7 +175,7 @@ export default function FlashcardsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">{t.nav.flashcards}</h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-neutral-500">
             Active recall decks with spaced revision tracking stored locally on your device.
           </p>
         </div>
@@ -217,8 +217,8 @@ export default function FlashcardsPage() {
       <div className="grid gap-5 lg:grid-cols-12">
         <div className="space-y-2.5 lg:col-span-4">
           {decks.length === 0 ? (
-            <div className="sc-card p-6 text-center text-sm text-slate-500">
-              <Layers className="mx-auto mb-2 h-8 w-8 text-slate-400" />
+            <div className="sc-card p-6 text-center text-sm text-neutral-500">
+              <Layers className="mx-auto mb-2 h-8 w-8 text-neutral-400" />
               No decks yet. Create your first deck above.
             </div>
           ) : (
@@ -235,19 +235,19 @@ export default function FlashcardsPage() {
                     setFlipped(false);
                   }}
                   className={`sc-card flex w-full flex-col gap-2 p-4 text-left transition ${
-                    selectedId === deck.id ? 'border-indigo-500 ring-2 ring-indigo-500/20' : ''
+                    selectedId === deck.id ? 'border-neutral-700 ring-2 ring-neutral-900/20' : ''
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate font-semibold">{deck.title}</span>
-                    {deck.isFavorite && <Star className="h-4 w-4 shrink-0 fill-amber-400 text-amber-400" />}
+                    {deck.isFavorite && <Star className="h-4 w-4 shrink-0 fill-neutral-900 text-neutral-400" />}
                   </div>
-                  <div className="flex justify-between text-xs text-slate-500">
+                  <div className="flex justify-between text-xs text-neutral-500">
                     <span>{stats.total} cards · {stats.dueCount} due</span>
                     <span>{stats.masteryPercent}% mastered</span>
                   </div>
-                  <div className="h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-                    <div className="h-full bg-emerald-500 transition-all" style={{ width: `${stats.masteryPercent}%` }} />
+                  <div className="h-1.5 overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
+                    <div className="h-full bg-neutral-800 transition-all" style={{ width: `${stats.masteryPercent}%` }} />
                   </div>
                 </button>
               );
@@ -257,7 +257,7 @@ export default function FlashcardsPage() {
 
         <div className="lg:col-span-8">
           {!activeDeck ? (
-            <div className="sc-card p-8 text-center text-sm text-slate-500">Select a deck to manage cards or start revision.</div>
+            <div className="sc-card p-8 text-center text-sm text-neutral-500">Select a deck to manage cards or start revision.</div>
           ) : studyMode && activeDeck.cards[cardIndex] ? (
             <div className="sc-card space-y-5 p-6">
               <div className="flex items-center justify-between">
@@ -272,18 +272,18 @@ export default function FlashcardsPage() {
               <button
                 type="button"
                 onClick={() => setFlipped((f) => !f)}
-                className="flex min-h-[260px] w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-indigo-200 bg-gradient-to-br from-indigo-50/60 to-white p-8 text-center transition hover:border-indigo-400 dark:border-indigo-900 dark:from-indigo-950/30 dark:to-slate-900"
+                className="flex min-h-[260px] w-full flex-col items-center justify-center rounded-xl border border-dashed border-neutral-300 bg-neutral-50 p-8 text-center transition hover:border-neutral-950 dark:border-neutral-700 dark:bg-neutral-900 dark:hover:border-white"
               >
-                <span className="sc-badge mb-3 bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                <span className="sc-badge mb-3 bg-neutral-100 text-neutral-900 dark:bg-neutral-900 dark:text-neutral-400">
                   {flipped ? 'Answer' : 'Question'}
                 </span>
                 <p className="text-lg font-semibold leading-relaxed">
                   {flipped ? activeDeck.cards[cardIndex].answer : activeDeck.cards[cardIndex].question}
                 </p>
                 {!flipped && activeDeck.cards[cardIndex].hint && (
-                  <p className="mt-3 text-xs text-slate-500">Hint: {activeDeck.cards[cardIndex].hint}</p>
+                  <p className="mt-3 text-xs text-neutral-500">Hint: {activeDeck.cards[cardIndex].hint}</p>
                 )}
-                <span className="mt-6 inline-flex items-center gap-1 text-xs text-slate-400">
+                <span className="mt-6 inline-flex items-center gap-1 text-xs text-neutral-400">
                   <RotateCw className="h-3.5 w-3.5" /> Tap card to flip
                 </span>
               </button>
@@ -292,14 +292,14 @@ export default function FlashcardsPage() {
                 <button
                   type="button"
                   onClick={() => rateCard('difficult')}
-                  className="sc-btn-secondary border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+                  className="sc-btn-secondary border-neutral-300 bg-neutral-100 text-neutral-900 hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-900/40 dark:text-neutral-200"
                 >
                   Difficult (Review Tomorrow)
                 </button>
                 <button
                   type="button"
                   onClick={() => rateCard('known')}
-                  className="sc-btn-primary bg-emerald-600 hover:bg-emerald-700"
+                  className="sc-btn-primary bg-neutral-950 hover:bg-neutral-800"
                 >
                   Known (Space Out)
                 </button>
@@ -328,7 +328,7 @@ export default function FlashcardsPage() {
                     onClick={() => toggleFavorite(activeDeck)}
                     className="sc-btn-secondary py-1.5 px-2.5 text-xs"
                   >
-                    <Star className={`h-3.5 w-3.5 ${activeDeck.isFavorite ? 'fill-amber-400 text-amber-400' : ''}`} />
+                    <Star className={`h-3.5 w-3.5 ${activeDeck.isFavorite ? 'fill-neutral-900 text-neutral-400' : ''}`} />
                   </button>
                   <button
                     type="button"
@@ -347,15 +347,15 @@ export default function FlashcardsPage() {
                   <button
                     type="button"
                     onClick={() => deleteDeck(activeDeck.id)}
-                    className="sc-btn-secondary py-1.5 px-2.5 text-xs text-rose-500"
+                    className="sc-btn-secondary py-1.5 px-2.5 text-xs text-neutral-700"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </div>
 
-              <form onSubmit={addCard} className="grid gap-2.5 rounded-xl bg-slate-50 p-4 dark:bg-slate-800/50">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Add Flashcard</p>
+              <form onSubmit={addCard} className="grid gap-2.5 rounded-xl bg-neutral-50 p-4 dark:bg-neutral-800/50">
+                <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">Add Flashcard</p>
                 <input
                   className="sc-input"
                   placeholder="Front / Question"
@@ -385,30 +385,30 @@ export default function FlashcardsPage() {
 
               <div className="space-y-2">
                 {activeDeck.cards.length === 0 ? (
-                  <p className="text-xs text-slate-500">No cards in this deck yet.</p>
+                  <p className="text-xs text-neutral-500">No cards in this deck yet.</p>
                 ) : (
                   activeDeck.cards.map((c) => (
                     <div
                       key={c.id}
-                      className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-800"
+                      className="flex items-start justify-between gap-3 rounded-xl border border-neutral-200 p-3 text-sm dark:border-neutral-800"
                     >
                       <div className="min-w-0 flex-1">
                         <p className="font-semibold">{c.question}</p>
-                        <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">{c.answer}</p>
+                        <p className="mt-0.5 text-xs text-neutral-600 dark:text-neutral-400">{c.answer}</p>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
                         <span
                           className={`sc-badge capitalize ${
                             c.confidence === 'known'
-                              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                              ? 'bg-neutral-100 text-neutral-900 dark:bg-neutral-900 dark:text-neutral-400'
                               : c.confidence === 'difficult'
-                              ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'
-                              : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                              ? 'bg-neutral-100 text-neutral-900 dark:bg-neutral-900 dark:text-neutral-400'
+                              : 'bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300'
                           }`}
                         >
                           {c.confidence}
                         </span>
-                        <button type="button" onClick={() => deleteCard(c.id)} className="text-slate-400 hover:text-rose-500">
+                        <button type="button" onClick={() => deleteCard(c.id)} className="text-neutral-400 hover:text-neutral-700">
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </div>

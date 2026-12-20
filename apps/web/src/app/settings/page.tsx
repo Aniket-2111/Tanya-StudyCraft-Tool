@@ -42,20 +42,20 @@ export default function SettingsPage() {
     <div className="mx-auto max-w-3xl space-y-6 animate-fade-in">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">{t.nav.settings}</h1>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-neutral-500">
           Customize language, theme, daily study goals, and timer defaults. Saved locally.
         </p>
       </div>
 
       <form onSubmit={handleSave} className="sc-card space-y-5 p-6">
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-500">Display Name (local greeting only)</label>
+          <label className="mb-1 block text-xs font-medium text-neutral-500">Display Name (local greeting only)</label>
           <input className="sc-input" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-500">Language</label>
+            <label className="mb-1 block text-xs font-medium text-neutral-500">Language</label>
             <select
               className="sc-input"
               value={preferences.language}
@@ -69,7 +69,7 @@ export default function SettingsPage() {
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-500">Theme</label>
+            <label className="mb-1 block text-xs font-medium text-neutral-500">Theme</label>
             <select
               className="sc-input"
               value={preferences.theme}
@@ -84,21 +84,21 @@ export default function SettingsPage() {
 
         <div className="grid gap-4 sm:grid-cols-3">
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-500">Daily Target (min)</label>
+            <label className="mb-1 block text-xs font-medium text-neutral-500">Daily Target (min)</label>
             <input type="number" min={15} max={960} className="sc-input" value={dailyTarget} onChange={(e) => setDailyTarget(Number(e.target.value))} />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-500">Pomodoro Focus (min)</label>
+            <label className="mb-1 block text-xs font-medium text-neutral-500">Pomodoro Focus (min)</label>
             <input type="number" min={5} max={120} className="sc-input" value={pomoFocus} onChange={(e) => setPomoFocus(Number(e.target.value))} />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-500">Pomodoro Break (min)</label>
+            <label className="mb-1 block text-xs font-medium text-neutral-500">Pomodoro Break (min)</label>
             <input type="number" min={1} max={60} className="sc-input" value={pomoBreak} onChange={(e) => setPomoBreak(Number(e.target.value))} />
           </div>
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-500">Default GPA / Grading System</label>
+          <label className="mb-1 block text-xs font-medium text-neutral-500">Default GPA / Grading System</label>
           <select className="sc-input" value={gradingSystem} onChange={(e) => setGradingSystem(e.target.value as GradingSystemId)}>
             <option value="indian-10">10-Point CGPA (India)</option>
             <option value="us-4">4.0 GPA Scale (US)</option>

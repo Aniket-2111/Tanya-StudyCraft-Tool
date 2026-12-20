@@ -365,12 +365,12 @@ export default function FlowStudioPage() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span className="sc-badge bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+          <span className="sc-badge bg-neutral-100 text-neutral-900 dark:bg-neutral-900/60 dark:text-neutral-400">
             <ShieldCheck className="h-3.5 w-3.5" />
             100% On-Device Processing • Zero Uploads
           </span>
           <h1 className="mt-1.5 text-2xl font-bold tracking-tight sm:text-3xl">FLOW Studio</h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-neutral-500">
             Turn dark lecture slides and multi-PDF notes into crisp, print-ready N-up sheets entirely in your browser.
           </p>
         </div>
@@ -392,7 +392,7 @@ export default function FlowStudioPage() {
             Add PDF(s)
           </button>
           {pages.length > 0 && (
-            <button type="button" onClick={clearWorkspace} className="sc-btn-secondary text-rose-600 dark:text-rose-400">
+            <button type="button" onClick={clearWorkspace} className="sc-btn-secondary text-neutral-900 dark:text-neutral-400">
               Clear
             </button>
           )}
@@ -405,12 +405,12 @@ export default function FlowStudioPage() {
 
       {/* Progress / Cancel Bar */}
       {processing && (
-        <div className="sc-card flex flex-wrap items-center justify-between gap-3 border-indigo-200 bg-indigo-50/70 p-4 dark:border-indigo-900 dark:bg-indigo-950/30">
+        <div className="sc-card flex flex-wrap items-center justify-between gap-3 border-neutral-300 bg-neutral-100/70 p-4 dark:border-neutral-700 dark:bg-neutral-900/30">
           <div className="flex-1 min-w-[200px]">
-            <p className="text-xs font-semibold text-indigo-900 dark:text-indigo-200">{progress.stage}</p>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-indigo-100 dark:bg-indigo-900">
+            <p className="text-xs font-semibold text-neutral-900 dark:text-neutral-200">{progress.stage}</p>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-900">
               <div
-                className="h-full bg-indigo-600 transition-all"
+                className="h-full bg-neutral-950 transition-all"
                 style={{ width: `${progress.total ? Math.round((progress.current / progress.total) * 100) : 25}%` }}
               />
             </div>
@@ -423,7 +423,7 @@ export default function FlowStudioPage() {
 
       {/* Rasterisation disclosure */}
       {filtersActive && (
-        <div className="sc-card flex items-start gap-2.5 border-amber-200 bg-amber-50/70 px-4 py-3 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
+        <div className="sc-card flex items-start gap-2.5 border-neutral-300 bg-neutral-100/70 px-4 py-3 text-xs text-neutral-900 dark:border-neutral-700 dark:bg-neutral-900/30 dark:text-neutral-200">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <p>
             <strong>Rasterisation active:</strong> Pixel filters (invert, dark-slide cleanup, B&W, brightness, contrast, sharpness, background clear) render pages as high-DPI images before packing. Turn all filters off (&ldquo;Original (Vector)&rdquo;) to preserve selectable vector text.
@@ -443,15 +443,15 @@ export default function FlowStudioPage() {
           }}
           className={`sc-card flex min-h-[340px] flex-col items-center justify-center border-2 border-dashed p-10 text-center transition ${
             dragOver
-              ? 'border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/30'
-              : 'border-slate-300 dark:border-slate-700'
+              ? 'border-neutral-700 bg-neutral-100/70 dark:bg-neutral-900/30'
+              : 'border-neutral-300 dark:border-neutral-700'
           }`}
         >
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-neutral-100 text-neutral-900 dark:bg-neutral-900 dark:text-neutral-400">
             <Layers className="h-7 w-7" />
           </div>
           <h2 className="mt-4 text-lg font-bold">Drop one or more PDFs here</h2>
-          <p className="mt-1 max-w-md text-sm text-slate-500">
+          <p className="mt-1 max-w-md text-sm text-neutral-500">
             Merge multiple lecture decks, remove unwanted slides, convert dark backgrounds to white, and pack 1–16 slides per A4 sheet — locally on your device.
           </p>
           <button type="button" onClick={() => fileInputRef.current?.click()} className="sc-btn-primary mt-5">
@@ -462,7 +462,7 @@ export default function FlowStudioPage() {
         <div className="grid gap-4 lg:grid-cols-12">
           {/* Controls Column */}
           <div className="sc-card flex flex-col gap-4 p-4 lg:col-span-4">
-            <div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+            <div className="grid grid-cols-3 gap-1 rounded-xl bg-neutral-100 p-1 dark:bg-neutral-800">
               {[
                 { id: 'pages', label: 'Pages', icon: Layers },
                 { id: 'filters', label: 'Filters', icon: SlidersHorizontal },
@@ -476,8 +476,8 @@ export default function FlowStudioPage() {
                     onClick={() => setPanel(t.id as 'pages' | 'filters' | 'layout')}
                     className={`inline-flex items-center justify-center gap-1 rounded-lg py-1.5 text-xs font-semibold transition ${
                       panel === t.id
-                        ? 'bg-white text-indigo-600 shadow-sm dark:bg-slate-900 dark:text-indigo-400'
-                        : 'text-slate-500'
+                        ? 'bg-white text-neutral-900 shadow-sm dark:bg-neutral-900 dark:text-neutral-400'
+                        : 'text-neutral-500'
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" /> {t.label}
@@ -501,21 +501,21 @@ export default function FlowStudioPage() {
                   <button type="button" onClick={() => handleRotateSelected(90)} className="sc-btn-secondary py-1 px-2 text-xs">
                     <RotateCw className="h-3.5 w-3.5" /> +90°
                   </button>
-                  <button type="button" onClick={handleRemoveSelected} className="sc-btn-secondary py-1 px-2 text-xs text-rose-500">
+                  <button type="button" onClick={handleRemoveSelected} className="sc-btn-secondary py-1 px-2 text-xs text-neutral-700">
                     <Trash2 className="h-3.5 w-3.5" /> Remove
                   </button>
                 </div>
 
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-neutral-500">
                   {selectedPages.length} of {pages.length} selected · Drag thumbnails on the right to reorder.
                 </p>
 
                 <div className="space-y-1.5 text-xs">
-                  <p className="font-semibold text-slate-600 dark:text-slate-300">Loaded Files ({sources.length})</p>
+                  <p className="font-semibold text-neutral-600 dark:text-neutral-300">Loaded Files ({sources.length})</p>
                   {sources.map((s) => (
-                    <div key={s.id} className="flex items-center justify-between rounded-lg bg-slate-50 px-2.5 py-1.5 dark:bg-slate-800/60">
+                    <div key={s.id} className="flex items-center justify-between rounded-lg bg-neutral-50 px-2.5 py-1.5 dark:bg-neutral-800/60">
                       <span className="truncate font-medium">{s.name}</span>
-                      <span className="ml-2 shrink-0 text-slate-400">{s.pageCount} pg</span>
+                      <span className="ml-2 shrink-0 text-neutral-400">{s.pageCount} pg</span>
                     </div>
                   ))}
                 </div>
@@ -530,7 +530,7 @@ export default function FlowStudioPage() {
                       key={preset.id}
                       type="button"
                       onClick={() => setFilters({ ...preset.settings })}
-                      className="rounded-xl border border-slate-200 p-2 text-left transition hover:border-indigo-400 dark:border-slate-700"
+                      className="rounded-xl border border-neutral-200 p-2 text-left transition hover:border-neutral-700 dark:border-neutral-700"
                     >
                       <p className="font-semibold">{preset.label}</p>
                     </button>
@@ -550,7 +550,7 @@ export default function FlowStudioPage() {
                         type="checkbox"
                         checked={Boolean(filters[opt.key as keyof FlowFilterSettings])}
                         onChange={(e) => setFilters((f) => ({ ...f, [opt.key]: e.target.checked }))}
-                        className="rounded accent-indigo-600"
+                        className="rounded accent-neutral-900"
                       />
                       {opt.label}
                     </label>
@@ -567,7 +567,7 @@ export default function FlowStudioPage() {
                   <div key={sl.key}>
                     <div className="flex justify-between">
                       <span>{sl.label}</span>
-                      <span className="font-mono text-slate-500">
+                      <span className="font-mono text-neutral-500">
                         {String(filters[sl.key as keyof FlowFilterSettings])}
                       </span>
                     </div>
@@ -577,7 +577,7 @@ export default function FlowStudioPage() {
                       max={sl.max}
                       value={Number(filters[sl.key as keyof FlowFilterSettings])}
                       onChange={(e) => setFilters((f) => ({ ...f, [sl.key]: Number(e.target.value) }))}
-                      className="w-full accent-indigo-600"
+                      className="w-full accent-neutral-900"
                     />
                   </div>
                 ))}
@@ -609,8 +609,8 @@ export default function FlowStudioPage() {
                         onClick={() => { setUseCustomGrid(false); setLayout((l) => ({ ...l, nUp: n })); }}
                         className={`rounded-lg py-1.5 font-semibold transition ${
                           !useCustomGrid && layout.nUp === n
-                            ? 'bg-indigo-600 text-white'
-                            : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                            ? 'bg-neutral-950 text-white dark:bg-white dark:text-neutral-950'
+                            : 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300'
                         }`}
                       >
                         {n}
@@ -652,7 +652,7 @@ export default function FlowStudioPage() {
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[11px] text-slate-500">Outer Margin (mm)</label>
+                    <label className="text-[11px] text-neutral-500">Outer Margin (mm)</label>
                     <input
                       type="number"
                       min={0}
@@ -666,7 +666,7 @@ export default function FlowStudioPage() {
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] text-slate-500">Binding Gutter (mm)</label>
+                    <label className="text-[11px] text-neutral-500">Binding Gutter (mm)</label>
                     <input
                       type="number"
                       min={0}
@@ -697,21 +697,21 @@ export default function FlowStudioPage() {
             <div className="sc-card space-y-3 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-sm font-semibold">
-                  <Eye className="h-4 w-4 text-indigo-500" />
+                  <Eye className="h-4 w-4 text-neutral-700" />
                   Live Preview
                   {previewDarkDetected && (
-                    <span className="sc-badge bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                    <span className="sc-badge bg-neutral-100 text-neutral-900 dark:bg-neutral-900 dark:text-neutral-400">
                       Dark slide detected
                     </span>
                   )}
                 </div>
-                <div className="flex gap-1 rounded-lg bg-slate-100 p-0.5 text-[11px] dark:bg-slate-800">
+                <div className="flex gap-1 rounded-lg bg-neutral-100 p-0.5 text-[11px] dark:bg-neutral-800">
                   {(['side-by-side', 'after', 'before', 'sheet'] as const).map((m) => (
                     <button
                       key={m}
                       type="button"
                       onClick={() => setPreviewMode(m)}
-                      className={`rounded-md px-2 py-1 font-medium capitalize ${previewMode === m ? 'bg-white text-indigo-600 shadow-sm dark:bg-slate-900 dark:text-indigo-400' : 'text-slate-500'}`}
+                      className={`rounded-md px-2 py-1 font-medium capitalize ${previewMode === m ? 'bg-white text-neutral-900 shadow-sm dark:bg-neutral-900 dark:text-neutral-400' : 'text-neutral-500'}`}
                     >
                       {m.replace('-', ' ')}
                     </button>
@@ -720,9 +720,9 @@ export default function FlowStudioPage() {
               </div>
 
               {previewMode === 'sheet' ? (
-                <div className="rounded-xl bg-slate-200/70 p-4 dark:bg-slate-950">
+                <div className="rounded-xl bg-neutral-200/70 p-4 dark:bg-neutral-950">
                   <div
-                    className={`mx-auto grid gap-2 rounded bg-white p-3 shadow-md ${
+                    className={`mx-auto grid gap-2 rounded bg-white p-3 shadow-none ${
                       layout.orientation === 'landscape' ? 'aspect-[297/210] max-w-xl' : 'aspect-[210/297] max-w-sm'
                     }`}
                     style={{
@@ -731,41 +731,41 @@ export default function FlowStudioPage() {
                     }}
                   >
                     {firstSheetItems.map((it) => (
-                      <div key={it.id} className="flex items-center justify-center overflow-hidden border border-slate-200 bg-slate-50">
+                      <div key={it.id} className="flex items-center justify-center overflow-hidden border border-neutral-200 bg-neutral-50">
                         {it.thumbUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={it.thumbUrl} alt="" className="max-h-full max-w-full object-contain" />
                         ) : (
-                          <span className="text-[10px] text-slate-400">p.{it.pageIndex + 1}</span>
+                          <span className="text-[10px] text-neutral-400">p.{it.pageIndex + 1}</span>
                         )}
                       </div>
                     ))}
                   </div>
-                  <p className="mt-2 text-center text-[11px] text-slate-500">
+                  <p className="mt-2 text-center text-[11px] text-neutral-500">
                     Sheet 1 Preview ({grid.rows}×{grid.cols} grid, {sheetCount} total sheet{sheetCount === 1 ? '' : 's'})
                   </p>
                 </div>
               ) : (
-                <div className={`grid gap-3 rounded-xl bg-slate-200/70 p-4 dark:bg-slate-950 ${previewMode === 'side-by-side' ? 'sm:grid-cols-2' : ''}`}>
+                <div className={`grid gap-3 rounded-xl bg-neutral-200/70 p-4 dark:bg-neutral-950 ${previewMode === 'side-by-side' ? 'sm:grid-cols-2' : ''}`}>
                   {previewMode !== 'after' && (
                     <div className="flex flex-col items-center gap-1.5">
-                      <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Before</span>
+                      <span className="text-[10px] font-semibold uppercase tracking-wide text-neutral-500">Before</span>
                       {beforeUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={beforeUrl} alt="Original preview" className="max-h-64 rounded border border-slate-300 bg-white shadow-sm" />
+                        <img src={beforeUrl} alt="Original preview" className="max-h-64 rounded border border-neutral-300 bg-white shadow-sm" />
                       ) : (
-                        <p className="py-12 text-xs text-slate-400">Loading...</p>
+                        <p className="py-12 text-xs text-neutral-400">Loading...</p>
                       )}
                     </div>
                   )}
                   {previewMode !== 'before' && (
                     <div className="flex flex-col items-center gap-1.5">
-                      <span className="text-[10px] font-semibold uppercase tracking-wide text-indigo-600">After (Export)</span>
+                      <span className="text-[10px] font-semibold uppercase tracking-wide text-neutral-900">After (Export)</span>
                       {afterUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={afterUrl} alt="Filtered preview" className="max-h-64 rounded border border-indigo-300 bg-white shadow-sm" />
+                        <img src={afterUrl} alt="Filtered preview" className="max-h-64 rounded border border-neutral-300 bg-white shadow-sm" />
                       ) : (
-                        <p className="py-12 text-xs text-slate-400">Loading...</p>
+                        <p className="py-12 text-xs text-neutral-400">Loading...</p>
                       )}
                     </div>
                   )}
@@ -775,7 +775,7 @@ export default function FlowStudioPage() {
 
             {/* Reorderable Thumbnails */}
             <div className="sc-card p-4">
-              <p className="mb-3 text-xs font-semibold text-slate-500">
+              <p className="mb-3 text-xs font-semibold text-neutral-500">
                 Page Thumbnails (drag &amp; drop to reorder · click to inspect)
               </p>
               <div className="grid max-h-[380px] grid-cols-3 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-4 md:grid-cols-6">
@@ -789,18 +789,18 @@ export default function FlowStudioPage() {
                     onClick={() => setActivePageId(item.id)}
                     className={`cursor-pointer rounded-xl border p-1.5 transition ${
                       activeItem?.id === item.id
-                        ? 'border-indigo-500 ring-2 ring-indigo-500/20'
+                        ? 'border-neutral-700 ring-2 ring-neutral-900/20'
                         : item.selected
-                        ? 'border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-900'
-                        : 'border-dashed border-slate-200 opacity-50 dark:border-slate-800'
+                        ? 'border-neutral-300 bg-white dark:border-neutral-700 dark:bg-neutral-900'
+                        : 'border-dashed border-neutral-200 opacity-50 dark:border-neutral-800'
                     }`}
                   >
-                    <div className="flex aspect-[3/4] items-center justify-center overflow-hidden rounded bg-slate-100 dark:bg-slate-800">
+                    <div className="flex aspect-[3/4] items-center justify-center overflow-hidden rounded bg-neutral-100 dark:bg-neutral-800">
                       {item.thumbUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={item.thumbUrl} alt={`Page ${item.pageIndex + 1}`} className="max-h-full max-w-full object-contain" />
                       ) : (
-                        <span className="text-[10px] text-slate-400">{item.pageIndex + 1}</span>
+                        <span className="text-[10px] text-neutral-400">{item.pageIndex + 1}</span>
                       )}
                     </div>
                     <div className="mt-1 flex items-center justify-between px-0.5 text-[10px]">
@@ -813,9 +813,9 @@ export default function FlowStudioPage() {
                             prev.map((p) => (p.id === item.id ? { ...p, selected: !p.selected } : p))
                           )
                         }
-                        className="rounded accent-indigo-600"
+                        className="rounded accent-neutral-900"
                       />
-                      <span className="font-mono text-slate-500">#{idx + 1}</span>
+                      <span className="font-mono text-neutral-500">#{idx + 1}</span>
                     </div>
                   </div>
                 ))}

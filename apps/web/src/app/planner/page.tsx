@@ -163,7 +163,7 @@ export default function PlannerPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">{t.nav.planner}</h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-neutral-500">
             Tasks, assignments, weekly timetable, and exam countdowns stored locally.
           </p>
         </div>
@@ -197,8 +197,8 @@ export default function PlannerPage() {
             onClick={() => setTab(item.id as 'tasks' | 'timetable' | 'exams')}
             className={`rounded-xl px-4 py-2 text-sm font-medium transition ${
               tab === item.id
-                ? 'bg-indigo-600 text-white'
-                : 'border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
+                ? 'bg-neutral-950 text-white dark:bg-white dark:text-neutral-950'
+                : 'border border-neutral-200 bg-white text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300'
             }`}
           >
             {item.label}
@@ -210,15 +210,15 @@ export default function PlannerPage() {
         <div className="space-y-4">
           <form onSubmit={addTask} className="sc-card grid gap-3 p-4 sm:grid-cols-12 sm:items-end">
             <div className="sm:col-span-4">
-              <label className="mb-1 block text-xs text-slate-500">Task or Assignment</label>
+              <label className="mb-1 block text-xs text-neutral-500">Task or Assignment</label>
               <input className="sc-input" placeholder="Solve Chapter 3 exercises" value={taskTitle} onChange={(e) => setTaskTitle(e.target.value)} required />
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs text-slate-500">Due Date</label>
+              <label className="mb-1 block text-xs text-neutral-500">Due Date</label>
               <input type="date" className="sc-input" value={taskDue} onChange={(e) => setTaskDue(e.target.value)} />
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs text-slate-500">Priority</label>
+              <label className="mb-1 block text-xs text-neutral-500">Priority</label>
               <select className="sc-input" value={taskPriority} onChange={(e) => setTaskPriority(e.target.value as TaskPriority)}>
                 <option value="high">High</option>
                 <option value="medium">Medium</option>
@@ -226,7 +226,7 @@ export default function PlannerPage() {
               </select>
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs text-slate-500">Subject</label>
+              <label className="mb-1 block text-xs text-neutral-500">Subject</label>
               <select className="sc-input" value={taskSubject} onChange={(e) => setTaskSubject(e.target.value)}>
                 <option value="">General</option>
                 {subjects.map((s) => (
@@ -235,7 +235,7 @@ export default function PlannerPage() {
               </select>
             </div>
             <div className="sm:col-span-2 flex flex-col gap-1">
-              <label className="inline-flex items-center gap-1.5 text-xs text-slate-500">
+              <label className="inline-flex items-center gap-1.5 text-xs text-neutral-500">
                 <input type="checkbox" checked={taskIsAssignment} onChange={(e) => setTaskIsAssignment(e.target.checked)} />
                 Assignment
               </label>
@@ -246,23 +246,23 @@ export default function PlannerPage() {
             </div>
           </form>
 
-          <div className="sc-card divide-y divide-slate-100 p-2 dark:divide-slate-800">
+          <div className="sc-card divide-y divide-neutral-100 p-2 dark:divide-neutral-800">
             {tasks.length === 0 ? (
-              <p className="p-6 text-center text-sm text-slate-500">No tasks yet. Plan your study goals above.</p>
+              <p className="p-6 text-center text-sm text-neutral-500">No tasks yet. Plan your study goals above.</p>
             ) : (
               tasks.map((task) => (
                 <div key={task.id} className="flex items-center justify-between gap-3 px-3 py-2.5">
                   <button type="button" onClick={() => toggleTask(task)} className="flex flex-1 items-center gap-3 text-left">
                     {task.completed ? (
-                      <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500" />
+                      <CheckCircle2 className="h-5 w-5 shrink-0 text-neutral-700" />
                     ) : (
-                      <Circle className="h-5 w-5 shrink-0 text-slate-400" />
+                      <Circle className="h-5 w-5 shrink-0 text-neutral-400" />
                     )}
                     <div>
-                      <p className={`text-sm font-medium ${task.completed ? 'line-through text-slate-400' : ''}`}>
+                      <p className={`text-sm font-medium ${task.completed ? 'line-through text-neutral-400' : ''}`}>
                         {task.title}
                       </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-neutral-500">
                         {task.dueDate ? `Due ${task.dueDate}` : 'No due date'}
                         {task.isAssignment ? ' · Assignment' : ''}
                       </p>
@@ -271,14 +271,14 @@ export default function PlannerPage() {
                   <div className="flex items-center gap-2">
                     <span className={`sc-badge capitalize ${
                       task.priority === 'high'
-                        ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
+                        ? 'bg-neutral-100 text-neutral-900 dark:bg-neutral-900 dark:text-neutral-400'
                         : task.priority === 'medium'
-                        ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'
-                        : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                        ? 'bg-neutral-100 text-neutral-900 dark:bg-neutral-900 dark:text-neutral-400'
+                        : 'bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300'
                     }`}>
                       {task.priority}
                     </span>
-                    <button type="button" onClick={() => deleteTask(task.id)} className="text-slate-400 hover:text-rose-500">
+                    <button type="button" onClick={() => deleteTask(task.id)} className="text-neutral-400 hover:text-neutral-700">
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
@@ -293,7 +293,7 @@ export default function PlannerPage() {
         <div className="space-y-4">
           <form onSubmit={addSlot} className="sc-card grid gap-3 p-4 sm:grid-cols-12 sm:items-end">
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs text-slate-500">Day</label>
+              <label className="mb-1 block text-xs text-neutral-500">Day</label>
               <select className="sc-input" value={slotDay} onChange={(e) => setSlotDay(Number(e.target.value))}>
                 {dayNames.map((d, i) => (
                   <option key={d} value={i}>{d}</option>
@@ -301,15 +301,15 @@ export default function PlannerPage() {
               </select>
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs text-slate-500">Start</label>
+              <label className="mb-1 block text-xs text-neutral-500">Start</label>
               <input type="time" className="sc-input" value={slotStart} onChange={(e) => setSlotStart(e.target.value)} />
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs text-slate-500">End</label>
+              <label className="mb-1 block text-xs text-neutral-500">End</label>
               <input type="time" className="sc-input" value={slotEnd} onChange={(e) => setSlotEnd(e.target.value)} />
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs text-slate-500">Subject</label>
+              <label className="mb-1 block text-xs text-neutral-500">Subject</label>
               <select className="sc-input" value={slotSubject} onChange={(e) => setSlotSubject(e.target.value)}>
                 <option value="">General</option>
                 {subjects.map((s) => (
@@ -318,7 +318,7 @@ export default function PlannerPage() {
               </select>
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs text-slate-500">Session Title</label>
+              <label className="mb-1 block text-xs text-neutral-500">Session Title</label>
               <input className="sc-input" placeholder="Calculus revision" value={slotTitle} onChange={(e) => setSlotTitle(e.target.value)} required />
             </div>
             <button type="submit" className="sc-btn-primary sm:col-span-2">Add Slot</button>
@@ -329,22 +329,22 @@ export default function PlannerPage() {
               const daySlots = slots.filter((s) => s.dayOfWeek === dayIdx);
               return (
                 <div key={dayName} className="sc-card p-3">
-                  <h3 className="mb-2 border-b border-slate-100 pb-1.5 text-xs font-bold uppercase tracking-wide text-indigo-600 dark:border-slate-800 dark:text-indigo-400">
+                  <h3 className="mb-2 border-b border-neutral-100 pb-1.5 text-xs font-bold uppercase tracking-wide text-neutral-900 dark:border-neutral-800 dark:text-neutral-400">
                     {dayName}
                   </h3>
                   <div className="space-y-2">
                     {daySlots.length === 0 ? (
-                      <p className="text-[11px] text-slate-400">Free day</p>
+                      <p className="text-[11px] text-neutral-400">Free day</p>
                     ) : (
                       daySlots.map((sl) => (
-                        <div key={sl.id} className="rounded-lg bg-slate-50 p-2 text-xs dark:bg-slate-800/70">
+                        <div key={sl.id} className="rounded-lg bg-neutral-50 p-2 text-xs dark:bg-neutral-800/70">
                           <div className="flex items-start justify-between gap-1">
                             <span className="font-semibold">{sl.title}</span>
-                            <button type="button" onClick={() => deleteSlot(sl.id)} className="text-slate-400 hover:text-rose-500">
+                            <button type="button" onClick={() => deleteSlot(sl.id)} className="text-neutral-400 hover:text-neutral-700">
                               <Trash2 className="h-3 w-3" />
                             </button>
                           </div>
-                          <p className="mt-0.5 text-[10px] text-slate-500">
+                          <p className="mt-0.5 text-[10px] text-neutral-500">
                             {sl.startTime} – {sl.endTime}
                           </p>
                         </div>
@@ -362,15 +362,15 @@ export default function PlannerPage() {
         <div className="space-y-4">
           <form onSubmit={addExam} className="sc-card grid gap-3 p-4 sm:grid-cols-12 sm:items-end">
             <div className="sm:col-span-4">
-              <label className="mb-1 block text-xs text-slate-500">Exam Name</label>
+              <label className="mb-1 block text-xs text-neutral-500">Exam Name</label>
               <input className="sc-input" placeholder="Final Physics Exam" value={examTitle} onChange={(e) => setExamTitle(e.target.value)} required />
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs text-slate-500">Date</label>
+              <label className="mb-1 block text-xs text-neutral-500">Date</label>
               <input type="date" className="sc-input" value={examDate} onChange={(e) => setExamDate(e.target.value)} required />
             </div>
             <div className="sm:col-span-4">
-              <label className="mb-1 block text-xs text-slate-500">Syllabus Notes</label>
+              <label className="mb-1 block text-xs text-neutral-500">Syllabus Notes</label>
               <input className="sc-input" placeholder="Chapters 1–6, derivations" value={examNotes} onChange={(e) => setExamNotes(e.target.value)} />
             </div>
             <button type="submit" className="sc-btn-primary sm:col-span-2">Add Exam</button>
@@ -378,8 +378,8 @@ export default function PlannerPage() {
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {exams.length === 0 ? (
-              <div className="sc-card col-span-full p-8 text-center text-sm text-slate-500">
-                <CalendarDays className="mx-auto mb-2 h-8 w-8 text-slate-400" />
+              <div className="sc-card col-span-full p-8 text-center text-sm text-neutral-500">
+                <CalendarDays className="mx-auto mb-2 h-8 w-8 text-neutral-400" />
                 No exam dates added yet.
               </div>
             ) : (
@@ -390,21 +390,21 @@ export default function PlannerPage() {
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <h3 className="font-semibold">{ex.title}</h3>
-                        <p className="text-xs text-slate-500">{ex.date}</p>
+                        <p className="text-xs text-neutral-500">{ex.date}</p>
                       </div>
                       <span className={`sc-badge ${
                         days < 0
-                          ? 'bg-slate-100 text-slate-500 dark:bg-slate-800'
+                          ? 'bg-neutral-100 text-neutral-500 dark:bg-neutral-800'
                           : days <= 7
-                          ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
-                          : 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300'
+                          ? 'bg-neutral-100 text-neutral-900 dark:bg-neutral-900 dark:text-neutral-400'
+                          : 'bg-neutral-100 text-neutral-900 dark:bg-neutral-900 dark:text-neutral-400'
                       }`}>
                         {days < 0 ? 'Passed' : days === 0 ? 'Today!' : `${days} days left`}
                       </span>
                     </div>
-                    {ex.syllabusNotes && <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">{ex.syllabusNotes}</p>}
+                    {ex.syllabusNotes && <p className="mt-2 text-xs text-neutral-600 dark:text-neutral-400">{ex.syllabusNotes}</p>}
                     <div className="mt-3 flex justify-end">
-                      <button type="button" onClick={() => deleteExam(ex.id)} className="text-xs text-rose-500 hover:underline">
+                      <button type="button" onClick={() => deleteExam(ex.id)} className="text-xs text-neutral-700 hover:underline">
                         Remove
                       </button>
                     </div>

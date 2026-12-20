@@ -236,12 +236,12 @@ export default function QuizzesPage() {
         <div className="sc-card flex flex-wrap items-center justify-between gap-3 p-5">
           <div>
             <h1 className="text-xl font-bold">{activeQuiz.title}</h1>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-neutral-500">
               {activeQuiz.questions.length} questions · {activeQuiz.difficulty}
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <span className="sc-badge bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+            <span className="sc-badge bg-neutral-100 text-neutral-900 dark:bg-neutral-900 dark:text-neutral-400">
               <Clock className="h-3.5 w-3.5" />
               {activeQuiz.timeLimitMinutes
                 ? formatDuration(remainingSec)
@@ -254,13 +254,13 @@ export default function QuizzesPage() {
         </div>
 
         {lastAttempt && (
-          <div className="sc-card border-emerald-200 bg-emerald-50/60 p-5 dark:border-emerald-900 dark:bg-emerald-950/30">
+          <div className="sc-card border-neutral-300 bg-neutral-100/60 p-5 dark:border-neutral-700 dark:bg-neutral-900/30">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-lg font-bold">
                   Result: {lastAttempt.score} / {lastAttempt.totalQuestions} ({lastAttempt.percentage}%)
                 </h2>
-                <p className="text-xs text-slate-600 dark:text-slate-300">
+                <p className="text-xs text-neutral-600 dark:text-neutral-300">
                   Completed in {formatDuration(lastAttempt.durationSeconds)} · Saved locally
                 </p>
               </div>
@@ -270,9 +270,9 @@ export default function QuizzesPage() {
             </div>
             {lastAttempt.weakTopics.length > 0 && (
               <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-                <span className="font-semibold text-amber-700 dark:text-amber-300">Weak topics:</span>
+                <span className="font-semibold text-neutral-900 dark:text-neutral-400">Weak topics:</span>
                 {lastAttempt.weakTopics.map((topic) => (
-                  <span key={topic} className="sc-badge bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                  <span key={topic} className="sc-badge bg-neutral-100 text-neutral-900 dark:bg-neutral-900 dark:text-neutral-400">
                     {topic}
                   </span>
                 ))}
@@ -292,12 +292,12 @@ export default function QuizzesPage() {
                   </p>
                   {record &&
                     (record.isCorrect ? (
-                      <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500" />
+                      <CheckCircle2 className="h-5 w-5 shrink-0 text-neutral-700" />
                     ) : (
-                      <XCircle className="h-5 w-5 shrink-0 text-rose-500" />
+                      <XCircle className="h-5 w-5 shrink-0 text-neutral-700" />
                     ))}
                 </div>
-                {q.topic && <span className="mt-1 inline-block text-[11px] text-slate-400">Topic: {q.topic}</span>}
+                {q.topic && <span className="mt-1 inline-block text-[11px] text-neutral-400">Topic: {q.topic}</span>}
 
                 <div className="mt-3 space-y-2">
                   {q.type === 'short-answer' ? (
@@ -319,13 +319,13 @@ export default function QuizzesPage() {
                           onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: opt }))}
                           className={`flex w-full items-center gap-2 rounded-xl border px-3.5 py-2.5 text-left text-sm transition ${
                             picked
-                              ? 'border-indigo-500 bg-indigo-50 text-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-200'
-                              : 'border-slate-200 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/50'
+                              ? 'border-neutral-700 bg-neutral-100 text-neutral-900 dark:bg-neutral-900/50 dark:text-neutral-200'
+                              : 'border-neutral-200 hover:bg-neutral-50 dark:border-neutral-800 dark:hover:bg-neutral-800/50'
                           }`}
                         >
                           <span
                             className={`h-3.5 w-3.5 rounded-full border ${
-                              picked ? 'border-indigo-600 bg-indigo-600' : 'border-slate-400'
+                              picked ? 'border-neutral-700 bg-neutral-950' : 'border-neutral-400'
                             }`}
                           />
                           {opt}
@@ -336,12 +336,12 @@ export default function QuizzesPage() {
                 </div>
 
                 {lastAttempt && (
-                  <div className="mt-3 rounded-xl bg-slate-50 p-3 text-xs dark:bg-slate-800/70">
-                    <p className="font-semibold text-emerald-700 dark:text-emerald-300">
+                  <div className="mt-3 rounded-xl bg-neutral-50 p-3 text-xs dark:bg-neutral-800/70">
+                    <p className="font-semibold text-neutral-900 dark:text-neutral-400">
                       Correct Answer: {q.correctAnswer}
                     </p>
                     {q.explanation && (
-                      <p className="mt-1 text-slate-600 dark:text-slate-300">{q.explanation}</p>
+                      <p className="mt-1 text-neutral-600 dark:text-neutral-300">{q.explanation}</p>
                     )}
                   </div>
                 )}
@@ -366,7 +366,7 @@ export default function QuizzesPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">{t.nav.quizzes}</h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-neutral-500">
             Create quizzes manually, extract draft questions from notes offline, and track weak topics.
           </p>
         </div>
@@ -391,8 +391,8 @@ export default function QuizzesPage() {
             onClick={() => setTab(m)}
             className={`rounded-xl px-4 py-2 text-sm font-medium capitalize transition ${
               tab === m
-                ? 'bg-indigo-600 text-white'
-                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
+                ? 'bg-neutral-950 text-white dark:bg-white dark:text-neutral-950'
+                : 'bg-white text-neutral-600 border border-neutral-200 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300'
             }`}
           >
             {m === 'library' ? `Library (${quizzes.length})` : m === 'history' ? `Attempts (${attempts.length})` : 'Create'}
@@ -403,8 +403,8 @@ export default function QuizzesPage() {
       {tab === 'library' && (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {quizzes.length === 0 ? (
-            <div className="sc-card col-span-full p-10 text-center text-sm text-slate-500">
-              <HelpCircle className="mx-auto mb-2 h-8 w-8 text-slate-400" />
+            <div className="sc-card col-span-full p-10 text-center text-sm text-neutral-500">
+              <HelpCircle className="mx-auto mb-2 h-8 w-8 text-neutral-400" />
               No quizzes yet. Create one manually or generate draft questions from your notes.
             </div>
           ) : (
@@ -415,11 +415,11 @@ export default function QuizzesPage() {
                   <div>
                     <div className="flex items-start justify-between gap-2">
                       <h2 className="font-semibold">{quiz.title}</h2>
-                      <span className="sc-badge bg-slate-100 capitalize text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                      <span className="sc-badge bg-neutral-100 capitalize text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
                         {quiz.difficulty}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-neutral-500">
                       {quiz.questions.length} questions
                       {quiz.timeLimitMinutes ? ` · ${quiz.timeLimitMinutes} min` : ''}
                       {sub ? ` · ${sub.name}` : ''}
@@ -458,7 +458,7 @@ export default function QuizzesPage() {
                       type="button"
                       title="Delete"
                       onClick={() => deleteQuiz(quiz.id)}
-                      className="sc-btn-secondary py-1.5 px-2.5 text-xs text-rose-500"
+                      className="sc-btn-secondary py-1.5 px-2.5 text-xs text-neutral-700"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -511,7 +511,7 @@ export default function QuizzesPage() {
               </div>
             </div>
 
-            <div className="border-t border-slate-200 pt-4 dark:border-slate-800">
+            <div className="border-t border-neutral-200 pt-4 dark:border-neutral-800">
               <h3 className="text-sm font-semibold">Add Question Manually</h3>
               <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
                 <select className="sc-input" value={qType} onChange={(e) => setQType(e.target.value as QuestionType)}>
@@ -559,12 +559,12 @@ export default function QuizzesPage() {
               </button>
             </div>
 
-            <div className="border-t border-slate-200 pt-4 dark:border-slate-800">
+            <div className="border-t border-neutral-200 pt-4 dark:border-neutral-800">
               <h3 className="flex items-center gap-1.5 text-sm font-semibold">
-                <Sparkles className="h-4 w-4 text-indigo-500" />
+                <Sparkles className="h-4 w-4 text-neutral-700" />
                 Extract Draft Questions Offline (No AI needed)
               </h3>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-xs text-neutral-500">
                 Works best with “Term: Definition” lines or clear textbook sentences.
               </p>
               <div className="mt-2 space-y-2">
@@ -596,10 +596,10 @@ export default function QuizzesPage() {
             <h2 className="text-base font-semibold">Draft Questions ({draftQuestions.length})</h2>
             <div className="flex-1 space-y-2 overflow-y-auto max-h-[420px]">
               {draftQuestions.length === 0 ? (
-                <p className="text-xs text-slate-500">No questions added yet.</p>
+                <p className="text-xs text-neutral-500">No questions added yet.</p>
               ) : (
                 draftQuestions.map((dq, i) => (
-                  <div key={dq.id} className="rounded-xl border border-slate-200 p-3 text-xs dark:border-slate-800">
+                  <div key={dq.id} className="rounded-xl border border-neutral-200 p-3 text-xs dark:border-neutral-800">
                     <div className="flex items-start justify-between gap-2">
                       <p className="font-semibold">
                         {i + 1}. {dq.prompt}
@@ -607,12 +607,12 @@ export default function QuizzesPage() {
                       <button
                         type="button"
                         onClick={() => setDraftQuestions((p) => p.filter((x) => x.id !== dq.id))}
-                        className="text-rose-500"
+                        className="text-neutral-700"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
-                    <p className="mt-1 text-emerald-600 dark:text-emerald-400">Ans: {dq.correctAnswer}</p>
+                    <p className="mt-1 text-neutral-900 dark:text-neutral-400">Ans: {dq.correctAnswer}</p>
                   </div>
                 ))
               )}
@@ -629,22 +629,22 @@ export default function QuizzesPage() {
           <div className="sc-card space-y-3 p-5 lg:col-span-2">
             <h2 className="text-base font-semibold">Previous Attempts</h2>
             {attempts.length === 0 ? (
-              <p className="text-sm text-slate-500">Take a quiz to see your real score history here.</p>
+              <p className="text-sm text-neutral-500">Take a quiz to see your real score history here.</p>
             ) : (
-              <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+              <ul className="divide-y divide-neutral-100 dark:divide-neutral-800">
                 {attempts.map((a) => (
                   <li key={a.id} className="flex items-center justify-between py-3 text-sm">
                     <div>
                       <p className="font-medium">{a.quizTitle}</p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-neutral-500">
                         {new Date(a.completedAt).toLocaleString()} · {formatDuration(a.durationSeconds)}
                       </p>
                     </div>
                     <span
                       className={`sc-badge ${
                         a.percentage >= 70
-                          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
-                          : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+                          ? 'bg-neutral-100 text-neutral-900 dark:bg-neutral-900 dark:text-neutral-400'
+                          : 'bg-neutral-100 text-neutral-900 dark:bg-neutral-900 dark:text-neutral-400'
                       }`}
                     >
                       {a.score}/{a.totalQuestions} ({a.percentage}%)
@@ -657,21 +657,21 @@ export default function QuizzesPage() {
 
           <div className="sc-card space-y-3 p-5">
             <h2 className="flex items-center gap-1.5 text-base font-semibold">
-              <AlertCircle className="h-4 w-4 text-amber-500" />
+              <AlertCircle className="h-4 w-4 text-neutral-700" />
               Weak-Topic Recommendations
             </h2>
             {recommendations.length === 0 ? (
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-neutral-500">
                 Add topic tags to your questions and complete quizzes to unlock weak-topic analysis.
               </p>
             ) : (
               <div className="space-y-2.5">
                 {recommendations.map((rec) => (
-                  <div key={rec.topic} className="rounded-xl bg-amber-50/80 p-3 text-xs dark:bg-amber-950/30">
-                    <p className="font-semibold text-amber-900 dark:text-amber-200">
+                  <div key={rec.topic} className="rounded-xl bg-neutral-100/80 p-3 text-xs dark:bg-neutral-900/30">
+                    <p className="font-semibold text-neutral-900 dark:text-neutral-200">
                       {rec.topic} ({rec.missCount} missed)
                     </p>
-                    <p className="mt-0.5 text-slate-600 dark:text-slate-300">{rec.recommendation}</p>
+                    <p className="mt-0.5 text-neutral-600 dark:text-neutral-300">{rec.recommendation}</p>
                   </div>
                 ))}
               </div>

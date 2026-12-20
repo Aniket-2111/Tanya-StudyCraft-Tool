@@ -122,7 +122,7 @@ export function MoreScreen({ prefs, t, dark, onUpdatePrefs, onChanged }: Props) 
             <Pressable
               key={l.code}
               onPress={() => onUpdatePrefs({ language: l.code as LanguageCode })}
-              style={[styles.chip, prefs.language === l.code && { backgroundColor: '#4F46E5' }]}
+              style={[styles.chip, prefs.language === l.code && { backgroundColor: '#111111' }]}
             >
               <Text style={{ color: prefs.language === l.code ? '#FFFFFF' : palette.text, fontSize: 12, fontWeight: '700' }}>
                 {l.nativeName}
@@ -139,7 +139,7 @@ export function MoreScreen({ prefs, t, dark, onUpdatePrefs, onChanged }: Props) 
             <Pressable
               key={mode}
               onPress={() => onUpdatePrefs({ theme: mode })}
-              style={[styles.chip, prefs.theme === mode && { backgroundColor: '#4F46E5' }]}
+              style={[styles.chip, prefs.theme === mode && { backgroundColor: '#111111' }]}
             >
               <Text style={{ color: prefs.theme === mode ? '#FFFFFF' : palette.text, fontSize: 12, fontWeight: '700', textTransform: 'capitalize' }}>
                 {mode}
@@ -196,10 +196,10 @@ const styles = StyleSheet.create({
   card: { borderWidth: 1, borderRadius: 16, padding: 16, gap: 10 },
   cardTitle: { fontSize: 15, fontWeight: '700' },
   rowGap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10, backgroundColor: '#E2E8F0' },
+  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10, backgroundColor: '#E5E5E5' },
   input: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, fontSize: 13 },
-  primaryBtn: { backgroundColor: '#4F46E5', paddingVertical: 11, borderRadius: 10, alignItems: 'center' },
+  primaryBtn: { backgroundColor: '#111111', paddingVertical: 11, borderRadius: 10, alignItems: 'center' },
   secondaryBtn: { borderWidth: 1, paddingVertical: 11, borderRadius: 10, alignItems: 'center' },
-  dangerBtn: { backgroundColor: '#E11D48', paddingVertical: 11, borderRadius: 10, alignItems: 'center' },
+  dangerBtn: { backgroundColor: '#171717', paddingVertical: 11, borderRadius: 10, alignItems: 'center' },
   primaryBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 13 },
 });

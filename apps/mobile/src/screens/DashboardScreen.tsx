@@ -60,7 +60,7 @@ export function DashboardScreen({ prefs, t, dark, refreshKey, onNavigateTab }: P
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={[styles.eyebrow, { color: '#6366F1' }]}>
+      <Text style={[styles.eyebrow, { color: '#525252' }]}>
         {t.privacyBadge}
       </Text>
       <Text style={[styles.heading, { color: palette.text }]}>
@@ -96,7 +96,7 @@ export function DashboardScreen({ prefs, t, dark, refreshKey, onNavigateTab }: P
       {nextExam && (
         <View style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border }]}>
           <Text style={[styles.cardTitle, { color: palette.text }]}>Next Exam: {nextExam.title}</Text>
-          <Text style={{ color: '#4F46E5', fontWeight: '700', marginTop: 4 }}>
+          <Text style={{ color: '#111111', fontWeight: '700', marginTop: 4 }}>
             {nextExam.date} ({daysUntil(nextExam.date)} days left)
           </Text>
         </View>
@@ -134,8 +134,8 @@ const styles = StyleSheet.create({
   cardTitle: { fontSize: 15, fontWeight: '700' },
   sectionTitle: { fontSize: 16, fontWeight: '700', marginTop: 6 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  primaryBtn: { backgroundColor: '#4F46E5', paddingHorizontal: 16, paddingVertical: 12, borderRadius: 12 },
+  primaryBtn: { backgroundColor: '#111111', paddingHorizontal: 16, paddingVertical: 12, borderRadius: 12 },
   primaryBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 13 },
-  secondaryBtn: { backgroundColor: '#E0E7FF', paddingHorizontal: 16, paddingVertical: 12, borderRadius: 12 },
-  secondaryBtnText: { color: '#3730A3', fontWeight: '700', fontSize: 13 },
+  secondaryBtn: { backgroundColor: '#F5F5F5', paddingHorizontal: 16, paddingVertical: 12, borderRadius: 12 },
+  secondaryBtnText: { color: '#111111', fontWeight: '700', fontSize: 13 },
 });

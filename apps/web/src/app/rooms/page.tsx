@@ -125,12 +125,12 @@ export default function StudyRoomsPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6 animate-fade-in">
       <div>
-        <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+        <div className="inline-flex items-center gap-1.5 rounded-full bg-neutral-100 px-3 py-1 text-xs font-medium text-neutral-900 dark:bg-neutral-900/40 dark:text-neutral-400">
           <Timer className="h-3.5 w-3.5" />
           Locally Managed Session — no cloud sync required
         </div>
         <h1 className="mt-2 text-2xl font-bold tracking-tight">{t.nav.rooms}</h1>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-neutral-500">
           Run focused Pomodoro blocks, track session goals, and invite friends to study with the same timer schedule.
         </p>
       </div>
@@ -159,8 +159,8 @@ export default function StudyRoomsPage() {
                 onClick={() => applyPreset(p.f, p.b)}
                 className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                   focusMins === p.f && breakMins === p.b
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                    ? 'bg-neutral-950 text-white dark:bg-white dark:text-neutral-950'
+                    : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300'
                 }`}
               >
                 {p.label}
@@ -168,21 +168,21 @@ export default function StudyRoomsPage() {
             ))}
           </div>
 
-          <div className="flex flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-teal-600 p-8 text-white">
+          <div className="flex flex-col items-center justify-center rounded-2xl bg-neutral-950 dark:bg-neutral-900 p-8 text-white">
             <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-semibold uppercase tracking-wider">
               {mode === 'focus' ? 'Focus Block' : 'Break Time'}
             </span>
             <p className="mt-4 font-mono text-6xl font-extrabold tracking-tight sm:text-7xl">
               {formatDuration(secondsLeft)}
             </p>
-            <p className="mt-2 text-xs text-indigo-100">
+            <p className="mt-2 text-xs text-neutral-200">
               Logged focus time: {Math.floor(completedFocusSeconds / 60)}m {completedFocusSeconds % 60}s
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <button
                 type="button"
                 onClick={() => setRunning((r) => !r)}
-                className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-2.5 text-sm font-semibold text-indigo-700 shadow-lg hover:bg-indigo-50"
+                className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-2.5 text-sm font-semibold text-neutral-900 shadow-none hover:bg-neutral-100"
               >
                 {running ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                 {running ? 'Pause' : 'Start'}
@@ -246,10 +246,10 @@ export default function StudyRoomsPage() {
                     onClick={() => setGoals((prev) => prev.map((x) => (x.id === g.id ? { ...x, done: !x.done } : x)))}
                     className="flex flex-1 items-center gap-2 text-left"
                   >
-                    {g.done ? <CheckCircle2 className="h-4 w-4 text-emerald-500" /> : <Circle className="h-4 w-4 text-slate-400" />}
-                    <span className={g.done ? 'line-through text-slate-400' : ''}>{g.text}</span>
+                    {g.done ? <CheckCircle2 className="h-4 w-4 text-neutral-700" /> : <Circle className="h-4 w-4 text-neutral-400" />}
+                    <span className={g.done ? 'line-through text-neutral-400' : ''}>{g.text}</span>
                   </button>
-                  <button type="button" onClick={() => setGoals((prev) => prev.filter((x) => x.id !== g.id))} className="text-slate-400 hover:text-rose-500">
+                  <button type="button" onClick={() => setGoals((prev) => prev.filter((x) => x.id !== g.id))} className="text-neutral-400 hover:text-neutral-700">
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </li>
@@ -268,15 +268,15 @@ export default function StudyRoomsPage() {
             <h2 className="text-base font-semibold">Study History ({history.length})</h2>
             <div className="max-h-60 space-y-2 overflow-y-auto">
               {history.length === 0 ? (
-                <p className="text-xs text-slate-500">Completed sessions will appear here and feed your real dashboard streak.</p>
+                <p className="text-xs text-neutral-500">Completed sessions will appear here and feed your real dashboard streak.</p>
               ) : (
                 history.slice(0, 12).map((s) => (
-                  <div key={s.id} className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-xs dark:bg-slate-800/60">
+                  <div key={s.id} className="flex items-center justify-between rounded-xl bg-neutral-50 px-3 py-2 text-xs dark:bg-neutral-800/60">
                     <div>
                       <p className="font-semibold">{s.title}</p>
-                      <p className="text-slate-500">{new Date(s.completedAt ?? s.startedAt).toLocaleString()}</p>
+                      <p className="text-neutral-500">{new Date(s.completedAt ?? s.startedAt).toLocaleString()}</p>
                     </div>
-                    <span className="sc-badge bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                    <span className="sc-badge bg-neutral-100 text-neutral-900 dark:bg-neutral-900 dark:text-neutral-400">
                       {s.completedMinutes}m
                     </span>
                   </div>

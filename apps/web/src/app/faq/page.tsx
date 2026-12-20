@@ -14,8 +14,8 @@ export default function FaqPage() {
       <div className="space-y-3">
         {items.map((item) => (
           <div key={item.q} className="sc-card p-5">
-            <h2 className="text-sm font-bold text-slate-900 dark:text-white">{item.q}</h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{item.a}</p>
+            <h2 className="text-sm font-bold text-neutral-900 dark:text-white">{item.q}</h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">{item.a}</p>
           </div>
         ))}
       </div>

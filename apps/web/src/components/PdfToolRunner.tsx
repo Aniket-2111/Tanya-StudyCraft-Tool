@@ -374,13 +374,13 @@ export function PdfToolRunner({ tool }: { tool: PdfToolMeta }) {
   if (tool.slug === 'focus-timer') {
     return (
       <div className="mx-auto max-w-2xl space-y-5 animate-fade-in">
-        <Link href="/tools-pdf" className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400">
+        <Link href="/tools-pdf" className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-900 hover:underline dark:text-neutral-400">
           <ArrowLeft className="h-3.5 w-3.5" /> Back to PDF Tools
         </Link>
         <div className="sc-card space-y-5 p-8 text-center">
           <h1 className="text-2xl font-bold">{tool.title}</h1>
-          <p className="text-sm text-slate-500">{tool.description}</p>
-          <p className="font-mono text-6xl font-extrabold text-indigo-600 dark:text-indigo-400">
+          <p className="text-sm text-neutral-500">{tool.description}</p>
+          <p className="font-mono text-6xl font-extrabold text-neutral-900 dark:text-neutral-400">
             {formatDuration(timerSec)}
           </p>
           <div className="flex flex-wrap justify-center gap-2">
@@ -389,7 +389,7 @@ export function PdfToolRunner({ tool }: { tool: PdfToolMeta }) {
                 key={m}
                 type="button"
                 onClick={() => { setTimerRun(false); setTimerMins(m); setTimerSec(m * 60); }}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${timerMins === m ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}`}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${timerMins === m ? 'bg-neutral-950 text-white dark:bg-white dark:text-neutral-950' : 'bg-neutral-100 dark:bg-neutral-800'}`}
               >
                 {m} min
               </button>
@@ -411,16 +411,16 @@ export function PdfToolRunner({ tool }: { tool: PdfToolMeta }) {
 
   return (
     <div className="mx-auto max-w-3xl space-y-5 animate-fade-in">
-      <Link href="/tools-pdf" className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400">
+      <Link href="/tools-pdf" className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-900 hover:underline dark:text-neutral-400">
         <ArrowLeft className="h-3.5 w-3.5" /> Back to PDF Tools
       </Link>
 
       <div className="space-y-1">
-        <span className="sc-badge bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+        <span className="sc-badge bg-neutral-100 text-neutral-900 dark:bg-neutral-900/60 dark:text-neutral-400">
           <ShieldCheck className="h-3.5 w-3.5" /> {tool.modeLabel} • Zero Uploads
         </span>
         <h1 className="text-2xl font-bold tracking-tight">{tool.title}</h1>
-        <p className="text-sm text-slate-500">{tool.description}</p>
+        <p className="text-sm text-neutral-500">{tool.description}</p>
       </div>
 
       <div className="sc-card space-y-4 p-6">
@@ -438,21 +438,21 @@ export function PdfToolRunner({ tool }: { tool: PdfToolMeta }) {
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="flex w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 p-8 text-center transition hover:border-indigo-400 dark:border-slate-700"
+          className="flex w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-neutral-300 p-8 text-center transition hover:border-neutral-700 dark:border-neutral-700"
         >
-          <Upload className="h-7 w-7 text-indigo-500" />
+          <Upload className="h-7 w-7 text-neutral-700" />
           <p className="mt-2 text-sm font-semibold">
             {isImageInput ? 'Select Image File(s)' : allowMultiple ? 'Select 2 or more PDF files' : 'Select a PDF file'}
           </p>
-          <p className="mt-1 text-xs text-slate-500">Processed locally in your browser — never uploaded.</p>
+          <p className="mt-1 text-xs text-neutral-500">Processed locally in your browser — never uploaded.</p>
         </button>
 
         {files.length > 0 && (
           <div className="space-y-1.5 text-xs">
             {files.map((f, i) => (
-              <div key={`${f.name}-${i}`} className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-800/60">
+              <div key={`${f.name}-${i}`} className="flex items-center justify-between rounded-xl bg-neutral-50 px-3 py-2 dark:bg-neutral-800/60">
                 <span className="truncate font-medium">{f.name}</span>
-                <span className="ml-2 shrink-0 text-slate-500">
+                <span className="ml-2 shrink-0 text-neutral-500">
                   {f.pages !== undefined ? `${f.pages} pg · ` : ''}
                   {formatBytes(f.bytes.byteLength)}
                 </span>
@@ -464,7 +464,7 @@ export function PdfToolRunner({ tool }: { tool: PdfToolMeta }) {
         {/* Tool-specific options */}
         {(tool.slug === 'extract' || tool.slug === 'delete' || tool.slug === 'rotate') && (
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-500">
+            <label className="mb-1 block text-xs font-medium text-neutral-500">
               Page Range (e.g., 1-3, 5{tool.slug === 'rotate' ? ' or "all"' : ''})
             </label>
             <input className="sc-input" value={rangeSpec} onChange={(e) => setRangeSpec(e.target.value)} />
@@ -473,7 +473,7 @@ export function PdfToolRunner({ tool }: { tool: PdfToolMeta }) {
 
         {(tool.slug === 'reorder' || tool.slug === 'organise') && (
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-500">
+            <label className="mb-1 block text-xs font-medium text-neutral-500">
               New Page Order (comma-separated 1-based page numbers, e.g., 3,1,2)
             </label>
             <input className="sc-input" value={orderSpec} onChange={(e) => setOrderSpec(e.target.value)} />
@@ -482,7 +482,7 @@ export function PdfToolRunner({ tool }: { tool: PdfToolMeta }) {
 
         {tool.slug === 'rotate' && (
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-500">Rotation Angle</label>
+            <label className="mb-1 block text-xs font-medium text-neutral-500">Rotation Angle</label>
             <select className="sc-input" value={rotationDeg} onChange={(e) => setRotationDeg(Number(e.target.value) as 90 | 180 | 270)}>
               <option value={90}>90° Clockwise</option>
               <option value={180}>180°</option>
@@ -494,14 +494,14 @@ export function PdfToolRunner({ tool }: { tool: PdfToolMeta }) {
         {(tool.slug === 'crop' || tool.slug === 'margins') && (
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-500">
+              <label className="mb-1 block text-xs font-medium text-neutral-500">
                 {tool.slug === 'crop' ? 'Trim Each Side (mm)' : 'Margin All Sides (mm)'}
               </label>
               <input type="number" min={1} max={50} className="sc-input" value={marginMm} onChange={(e) => setMarginMm(Number(e.target.value))} />
             </div>
             {tool.slug === 'margins' && (
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-500">Binding Gutter (mm)</label>
+                <label className="mb-1 block text-xs font-medium text-neutral-500">Binding Gutter (mm)</label>
                 <input type="number" min={0} max={30} className="sc-input" value={gutterMm} onChange={(e) => setGutterMm(Number(e.target.value))} />
               </div>
             )}
@@ -510,7 +510,7 @@ export function PdfToolRunner({ tool }: { tool: PdfToolMeta }) {
 
         {tool.slug === 'page-numbers' && (
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-500">Position</label>
+            <label className="mb-1 block text-xs font-medium text-neutral-500">Position</label>
             <select className="sc-input" value={numPos} onChange={(e) => setNumPos(e.target.value as PageNumberPosition)}>
               <option value="bottom-center">Bottom Center</option>
               <option value="bottom-right">Bottom Right</option>
@@ -538,7 +538,7 @@ export function PdfToolRunner({ tool }: { tool: PdfToolMeta }) {
 
         {tool.slug === 'invert' && (
           <label className="flex items-center gap-2 text-xs">
-            <input type="checkbox" checked={smartInvertOnly} onChange={(e) => setSmartInvertOnly(e.target.checked)} className="rounded accent-indigo-600" />
+            <input type="checkbox" checked={smartInvertOnly} onChange={(e) => setSmartInvertOnly(e.target.checked)} className="rounded accent-neutral-900" />
             Smart dark-slide detection (only invert pages detected as dark)
           </label>
         )}
@@ -563,7 +563,7 @@ export function PdfToolRunner({ tool }: { tool: PdfToolMeta }) {
         </button>
 
         {resultNote && (
-          <p className="rounded-xl bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200">
+          <p className="rounded-xl bg-neutral-100 px-3.5 py-2.5 text-xs font-medium text-neutral-900 dark:bg-neutral-900/40 dark:text-neutral-200">
             {resultNote}
           </p>
         )}
@@ -578,11 +578,11 @@ export function PdfToolRunner({ tool }: { tool: PdfToolMeta }) {
                 key={img.name}
                 type="button"
                 onClick={() => downloadBytes(img.bytes, img.name, img.mime)}
-                className="group overflow-hidden rounded-xl border border-slate-200 p-2 text-left transition hover:border-indigo-400 dark:border-slate-800"
+                className="group overflow-hidden rounded-xl border border-neutral-200 p-2 text-left transition hover:border-neutral-700 dark:border-neutral-800"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={img.url} alt={img.name} className="aspect-[3/4] w-full rounded object-contain bg-slate-100" />
-                <p className="mt-1.5 truncate text-[11px] font-medium group-hover:text-indigo-600">{img.name}</p>
+                <img src={img.url} alt={img.name} className="aspect-[3/4] w-full rounded object-contain bg-neutral-100" />
+                <p className="mt-1.5 truncate text-[11px] font-medium group-hover:text-neutral-900">{img.name}</p>
               </button>
             ))}
           </div>

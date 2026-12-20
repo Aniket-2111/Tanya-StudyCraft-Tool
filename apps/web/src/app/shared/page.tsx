@@ -155,7 +155,7 @@ export default function SharedResourcesPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">{t.nav.shared}</h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-neutral-500">
             Collaborate with friends with zero accounts and zero central cloud database.
           </p>
         </div>
@@ -168,7 +168,7 @@ export default function SharedResourcesPage() {
         </div>
       </div>
 
-      <div className="sc-card flex items-start gap-3 border-emerald-200 bg-emerald-50/70 p-4 text-xs text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200">
+      <div className="sc-card flex items-start gap-3 border-neutral-300 bg-neutral-100/70 p-4 text-xs text-neutral-900 dark:border-neutral-700 dark:bg-neutral-900/30 dark:text-neutral-200">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
         <p>
           <strong>Honest Local-First Collaboration:</strong> Because StudyCraft has no cloud student database, there is no fake cloud chat or hidden server sync. Friends exchange portable <code>.studycraft-pack.json</code> files, notes, PDFs, or QR invite messages directly over WhatsApp, Nearby Share, email, or USB.
@@ -177,7 +177,7 @@ export default function SharedResourcesPage() {
 
       <div className="sc-card space-y-5 p-6">
         <div className="flex items-center gap-2">
-          <PackagePlus className="h-5 w-5 text-indigo-600" />
+          <PackagePlus className="h-5 w-5 text-neutral-900" />
           <h2 className="text-lg font-bold">Build a Study Group Resource Pack</h2>
         </div>
 
@@ -187,12 +187,12 @@ export default function SharedResourcesPage() {
         </div>
 
         <div className="grid gap-4 md:grid-cols-3">
-          <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-800">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <div className="rounded-xl border border-neutral-200 p-3 dark:border-neutral-800">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-neutral-500">
               Notes ({selectedNoteIds.length}/{notes.length})
             </p>
             <div className="max-h-40 space-y-1.5 overflow-y-auto text-xs">
-              {notes.length === 0 ? <p className="text-slate-400">No notes yet</p> : notes.map((n) => (
+              {notes.length === 0 ? <p className="text-neutral-400">No notes yet</p> : notes.map((n) => (
                 <label key={n.id} className="flex items-center gap-2">
                   <input type="checkbox" checked={selectedNoteIds.includes(n.id)} onChange={() => toggle(selectedNoteIds, n.id, setSelectedNoteIds)} />
                   <span className="truncate">{n.title || 'Untitled'}</span>
@@ -201,12 +201,12 @@ export default function SharedResourcesPage() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-800">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <div className="rounded-xl border border-neutral-200 p-3 dark:border-neutral-800">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-neutral-500">
               Quizzes ({selectedQuizIds.length}/{quizzes.length})
             </p>
             <div className="max-h-40 space-y-1.5 overflow-y-auto text-xs">
-              {quizzes.length === 0 ? <p className="text-slate-400">No quizzes yet</p> : quizzes.map((q) => (
+              {quizzes.length === 0 ? <p className="text-neutral-400">No quizzes yet</p> : quizzes.map((q) => (
                 <label key={q.id} className="flex items-center gap-2">
                   <input type="checkbox" checked={selectedQuizIds.includes(q.id)} onChange={() => toggle(selectedQuizIds, q.id, setSelectedQuizIds)} />
                   <span className="truncate">{q.title}</span>
@@ -215,12 +215,12 @@ export default function SharedResourcesPage() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-800">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <div className="rounded-xl border border-neutral-200 p-3 dark:border-neutral-800">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-neutral-500">
               Decks ({selectedDeckIds.length}/{decks.length})
             </p>
             <div className="max-h-40 space-y-1.5 overflow-y-auto text-xs">
-              {decks.length === 0 ? <p className="text-slate-400">No decks yet</p> : decks.map((d) => (
+              {decks.length === 0 ? <p className="text-neutral-400">No decks yet</p> : decks.map((d) => (
                 <label key={d.id} className="flex items-center gap-2">
                   <input type="checkbox" checked={selectedDeckIds.includes(d.id)} onChange={() => toggle(selectedDeckIds, d.id, setSelectedDeckIds)} />
                   <span className="truncate">{d.title}</span>
@@ -231,7 +231,7 @@ export default function SharedResourcesPage() {
         </div>
 
         <label className="inline-flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={includeSchedule} onChange={(e) => setIncludeSchedule(e.target.checked)} className="rounded accent-indigo-600" />
+          <input type="checkbox" checked={includeSchedule} onChange={(e) => setIncludeSchedule(e.target.checked)} className="rounded accent-neutral-900" />
           Include study schedule (timetable, tasks & exam dates)
         </label>
 

@@ -331,7 +331,7 @@ export default function NotesPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">{t.nav.notes}</h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-neutral-500">
             Autosaved locally in your browser. Export as PDF, Markdown, or share with friends.
           </p>
         </div>
@@ -362,7 +362,7 @@ export default function NotesPage() {
         {/* Note List Sidebar */}
         <div className="sc-card flex flex-col gap-3 p-3.5 lg:col-span-4 xl:col-span-3">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-neutral-400" />
             <input
               className="sc-input pl-9"
               placeholder="Search notes & tags..."
@@ -379,8 +379,8 @@ export default function NotesPage() {
                 onClick={() => setFilterMode(m)}
                 className={`flex-1 rounded-lg px-2 py-1.5 text-xs font-medium capitalize transition ${
                   filterMode === m
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                    ? 'bg-neutral-950 text-white dark:bg-white dark:text-neutral-950'
+                    : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300'
                 }`}
               >
                 {m}
@@ -419,8 +419,8 @@ export default function NotesPage() {
 
           <div className="max-h-[520px] space-y-2 overflow-y-auto pr-1">
             {filteredNotes.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-500 dark:border-slate-700">
-                <NotebookPen className="mx-auto mb-2 h-6 w-6 text-slate-400" />
+              <div className="rounded-xl border border-dashed border-neutral-200 p-6 text-center text-xs text-neutral-500 dark:border-neutral-700">
+                <NotebookPen className="mx-auto mb-2 h-6 w-6 text-neutral-400" />
                 No notes match. Click “New Note” to start writing.
               </div>
             ) : (
@@ -431,21 +431,21 @@ export default function NotesPage() {
                   onClick={() => loadIntoDraft(n)}
                   className={`w-full rounded-xl border p-3 text-left transition ${
                     activeId === n.id
-                      ? 'border-indigo-500 bg-indigo-50/70 dark:border-indigo-500 dark:bg-indigo-950/30'
-                      : 'border-slate-200/80 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/50'
+                      ? 'border-neutral-700 bg-neutral-100/70 dark:border-neutral-700 dark:bg-neutral-900/30'
+                      : 'border-neutral-200/80 hover:bg-neutral-50 dark:border-neutral-800 dark:hover:bg-neutral-800/50'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <p className="truncate text-sm font-semibold">
                       {n.title || 'Untitled Note'}
                     </p>
-                    {n.isFavorite && <Star className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-400" />}
+                    {n.isFavorite && <Star className="h-3.5 w-3.5 shrink-0 fill-neutral-900 text-neutral-400" />}
                   </div>
-                  <p className="mt-1 line-clamp-2 text-xs text-slate-500">
+                  <p className="mt-1 line-clamp-2 text-xs text-neutral-500">
                     {stripMarkdown(n.content) || 'Empty note...'}
                   </p>
-                  <div className="mt-2 flex items-center justify-between text-[10px] text-slate-400">
-                    <span className="rounded bg-slate-100 px-1.5 py-0.5 dark:bg-slate-800">
+                  <div className="mt-2 flex items-center justify-between text-[10px] text-neutral-400">
+                    <span className="rounded bg-neutral-100 px-1.5 py-0.5 dark:bg-neutral-800">
                       {n.folder || 'General'}
                     </span>
                     <span>{new Date(n.updatedAt).toLocaleDateString()}</span>
@@ -459,8 +459,8 @@ export default function NotesPage() {
         {/* Editor */}
         <div className="sc-card flex flex-col p-4 lg:col-span-8 xl:col-span-9">
           {!activeNote ? (
-            <div className="flex min-h-[420px] flex-col items-center justify-center text-center text-slate-500">
-              <NotebookPen className="mb-3 h-10 w-10 text-slate-300" />
+            <div className="flex min-h-[420px] flex-col items-center justify-center text-center text-neutral-500">
+              <NotebookPen className="mb-3 h-10 w-10 text-neutral-300" />
               <p className="font-medium">No note selected</p>
               <button type="button" onClick={createNote} className="sc-btn-primary mt-4">
                 <Plus className="h-4 w-4" />
@@ -470,7 +470,7 @@ export default function NotesPage() {
           ) : (
             <>
               {/* Title + actions */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 dark:border-slate-800">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 pb-3 dark:border-neutral-800">
                 <input
                   value={draftTitle}
                   onChange={(e) => {
@@ -487,18 +487,18 @@ export default function NotesPage() {
                   className="min-w-[200px] flex-1 bg-transparent text-xl font-bold focus:outline-none"
                 />
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="mr-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                  <span className="mr-1 text-[11px] font-medium text-neutral-900 dark:text-neutral-400">
                     {saveState === 'saving' ? 'Saving...' : 'Saved locally'}
                   </span>
                   <button
                     type="button"
                     title="Favorite"
                     onClick={() => toggleFlag('isFavorite')}
-                    className="rounded-lg p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    className="rounded-lg p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800"
                   >
                     <Star
                       className={`h-4 w-4 ${
-                        activeNote.isFavorite ? 'fill-amber-400 text-amber-400' : 'text-slate-400'
+                        activeNote.isFavorite ? 'fill-neutral-900 text-neutral-400' : 'text-neutral-400'
                       }`}
                     />
                   </button>
@@ -506,7 +506,7 @@ export default function NotesPage() {
                     type="button"
                     title="Duplicate"
                     onClick={duplicateNote}
-                    className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    className="rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
                   >
                     <Copy className="h-4 w-4" />
                   </button>
@@ -514,7 +514,7 @@ export default function NotesPage() {
                     type="button"
                     title={activeNote.isArchived ? 'Unarchive' : 'Archive'}
                     onClick={() => toggleFlag('isArchived')}
-                    className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    className="rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
                   >
                     <Archive className="h-4 w-4" />
                   </button>
@@ -522,7 +522,7 @@ export default function NotesPage() {
                     type="button"
                     title="Delete"
                     onClick={deleteNote}
-                    className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                    className="rounded-lg p-1.5 text-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-900/40"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -586,7 +586,7 @@ export default function NotesPage() {
               </div>
 
               {/* Formatting toolbar + View toggle */}
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-100 p-1.5 dark:bg-slate-800/80">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-neutral-100 p-1.5 dark:bg-neutral-800/80">
                 <div className="flex flex-wrap items-center gap-0.5">
                   {[
                     { icon: Heading2, label: 'Heading', action: () => insertFormat('## ', '', 'Heading') },
@@ -605,7 +605,7 @@ export default function NotesPage() {
                         type="button"
                         title={btn.label}
                         onClick={btn.action}
-                        className="rounded-lg p-1.5 text-slate-600 hover:bg-white hover:text-indigo-600 dark:text-slate-300 dark:hover:bg-slate-700"
+                        className="rounded-lg p-1.5 text-neutral-600 hover:bg-white hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-700"
                       >
                         <Icon className="h-4 w-4" />
                       </button>
@@ -613,7 +613,7 @@ export default function NotesPage() {
                   })}
                 </div>
 
-                <div className="flex items-center gap-1 rounded-lg bg-white p-0.5 dark:bg-slate-900">
+                <div className="flex items-center gap-1 rounded-lg bg-white p-0.5 dark:bg-neutral-900">
                   {[
                     { id: 'edit', label: 'Write', icon: PenLine },
                     { id: 'split', label: 'Split', icon: NotebookPen },
@@ -627,8 +627,8 @@ export default function NotesPage() {
                         onClick={() => setViewMode(m.id as 'edit' | 'preview' | 'split')}
                         className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition ${
                           viewMode === m.id
-                            ? 'bg-indigo-600 text-white'
-                            : 'text-slate-600 dark:text-slate-400'
+                            ? 'bg-neutral-950 text-white dark:bg-white dark:text-neutral-950'
+                            : 'text-neutral-600 dark:text-neutral-400'
                         }`}
                       >
                         <Icon className="h-3.5 w-3.5" />
@@ -656,18 +656,18 @@ export default function NotesPage() {
                       );
                     }}
                     placeholder="Start writing your study notes here... Use Markdown headings, lists, and code blocks."
-                    className="min-h-[360px] w-full resize-y rounded-xl border border-slate-200 bg-white p-4 font-mono text-sm leading-relaxed focus:border-indigo-500 focus:outline-none dark:border-slate-800 dark:bg-slate-950"
+                    className="min-h-[360px] w-full resize-y rounded-xl border border-neutral-200 bg-white p-4 font-mono text-sm leading-relaxed focus:border-neutral-700 focus:outline-none dark:border-neutral-800 dark:bg-neutral-950"
                   />
                 )}
                 {viewMode !== 'edit' && (
-                  <div className="min-h-[360px] overflow-y-auto rounded-xl border border-slate-200 bg-slate-50/50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
+                  <div className="min-h-[360px] overflow-y-auto rounded-xl border border-neutral-200 bg-neutral-50/50 p-4 dark:border-neutral-800 dark:bg-neutral-950/60">
                     <SafeMarkdown content={draftContent} />
                   </div>
                 )}
               </div>
 
               {/* Export & Share bar */}
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3 dark:border-slate-800">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-neutral-200 pt-3 dark:border-neutral-800">
                 <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={exportPdf} className="sc-btn-secondary py-1.5 text-xs">
                     <FileDown className="h-3.5 w-3.5" />

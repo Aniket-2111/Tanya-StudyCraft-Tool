@@ -17,7 +17,7 @@ function renderInline(text: string): React.ReactNode[] {
     const raw = match[0];
     if (raw.startsWith('**') && raw.endsWith('**')) {
       tokens.push(
-        <strong key={key++} className="font-semibold text-slate-900 dark:text-white">
+        <strong key={key++} className="font-semibold text-neutral-900 dark:text-white">
           {raw.slice(2, -2)}
         </strong>
       );
@@ -27,7 +27,7 @@ function renderInline(text: string): React.ReactNode[] {
       tokens.push(
         <code
           key={key++}
-          className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[0.88em] text-indigo-700 dark:bg-slate-800 dark:text-indigo-300"
+          className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[0.88em] text-neutral-900 dark:bg-neutral-800 dark:text-neutral-400"
         >
           {raw.slice(1, -1)}
         </code>
@@ -41,7 +41,7 @@ function renderInline(text: string): React.ReactNode[] {
             href={m[2]}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-indigo-600 underline hover:text-indigo-700 dark:text-indigo-400"
+            className="text-neutral-900 underline hover:text-neutral-900 dark:text-neutral-400"
           >
             {m[1]}
           </a>
@@ -65,7 +65,7 @@ function renderInline(text: string): React.ReactNode[] {
  */
 export function SafeMarkdown({ content }: { content: string }) {
   if (!content.trim()) {
-    return <p className="text-sm italic text-slate-400">Nothing to preview yet.</p>;
+    return <p className="text-sm italic text-neutral-400">Nothing to preview yet.</p>;
   }
 
   const lines = content.split(/\r?\n/);
@@ -87,13 +87,13 @@ export function SafeMarkdown({ content }: { content: string }) {
       }
       i++; // Skip closing fence
       elements.push(
-        <div key={key++} className="my-3 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
+        <div key={key++} className="my-3 overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-800">
           {lang && (
-            <div className="bg-slate-100 px-3 py-1 text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+            <div className="bg-neutral-100 px-3 py-1 text-[11px] font-medium uppercase tracking-wide text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">
               {lang}
             </div>
           )}
-          <pre className="overflow-x-auto bg-slate-950 p-3.5 text-xs leading-relaxed text-slate-100">
+          <pre className="overflow-x-auto bg-neutral-950 p-3.5 text-xs leading-relaxed text-neutral-100">
             <code>{codeLines.join('\n')}</code>
           </pre>
         </div>
@@ -109,7 +109,7 @@ export function SafeMarkdown({ content }: { content: string }) {
     // Headings
     if (line.startsWith('### ')) {
       elements.push(
-        <h3 key={key++} className="mt-4 mb-1.5 text-base font-semibold text-slate-900 dark:text-white">
+        <h3 key={key++} className="mt-4 mb-1.5 text-base font-semibold text-neutral-900 dark:text-white">
           {renderInline(line.slice(4))}
         </h3>
       );
@@ -118,7 +118,7 @@ export function SafeMarkdown({ content }: { content: string }) {
     }
     if (line.startsWith('## ')) {
       elements.push(
-        <h2 key={key++} className="mt-5 mb-2 text-lg font-bold text-slate-900 dark:text-white">
+        <h2 key={key++} className="mt-5 mb-2 text-lg font-bold text-neutral-900 dark:text-white">
           {renderInline(line.slice(3))}
         </h2>
       );
@@ -127,7 +127,7 @@ export function SafeMarkdown({ content }: { content: string }) {
     }
     if (line.startsWith('# ')) {
       elements.push(
-        <h1 key={key++} className="mt-5 mb-2 text-2xl font-bold text-slate-900 dark:text-white">
+        <h1 key={key++} className="mt-5 mb-2 text-2xl font-bold text-neutral-900 dark:text-white">
           {renderInline(line.slice(2))}
         </h1>
       );
@@ -140,7 +140,7 @@ export function SafeMarkdown({ content }: { content: string }) {
       elements.push(
         <blockquote
           key={key++}
-          className="my-2 border-l-4 border-indigo-400 bg-indigo-50/50 px-3.5 py-2 text-sm text-slate-700 dark:border-indigo-500 dark:bg-indigo-950/30 dark:text-slate-300"
+          className="my-2 border-l-4 border-neutral-700 bg-neutral-100/50 px-3.5 py-2 text-sm text-neutral-700 dark:border-neutral-700 dark:bg-neutral-900/30 dark:text-neutral-300"
         >
           {renderInline(line.slice(2))}
         </blockquote>
@@ -159,8 +159,8 @@ export function SafeMarkdown({ content }: { content: string }) {
           const checked = check[1].toLowerCase() === 'x';
           items.push(
             <li key={i} className="flex items-start gap-2 list-none">
-              <input type="checkbox" checked={checked} readOnly className="mt-1 rounded accent-indigo-600" />
-              <span className={checked ? 'line-through text-slate-400' : ''}>{renderInline(check[2])}</span>
+              <input type="checkbox" checked={checked} readOnly className="mt-1 rounded accent-neutral-900" />
+              <span className={checked ? 'line-through text-neutral-400' : ''}>{renderInline(check[2])}</span>
             </li>
           );
         } else {
@@ -169,7 +169,7 @@ export function SafeMarkdown({ content }: { content: string }) {
         i++;
       }
       elements.push(
-        <ul key={key++} className="my-2 ml-5 list-disc space-y-1 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+        <ul key={key++} className="my-2 ml-5 list-disc space-y-1 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
           {items}
         </ul>
       );
@@ -184,7 +184,7 @@ export function SafeMarkdown({ content }: { content: string }) {
         i++;
       }
       elements.push(
-        <ol key={key++} className="my-2 ml-5 list-decimal space-y-1 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+        <ol key={key++} className="my-2 ml-5 list-decimal space-y-1 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
           {items}
         </ol>
       );
@@ -193,13 +193,13 @@ export function SafeMarkdown({ content }: { content: string }) {
 
     // Horizontal rule
     if (/^---+$/.test(line.trim())) {
-      elements.push(<hr key={key++} className="my-4 border-slate-200 dark:border-slate-800" />);
+      elements.push(<hr key={key++} className="my-4 border-neutral-200 dark:border-neutral-800" />);
       i++;
       continue;
     }
 
     elements.push(
-      <p key={key++} className="my-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+      <p key={key++} className="my-2 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
         {renderInline(line)}
       </p>
     );

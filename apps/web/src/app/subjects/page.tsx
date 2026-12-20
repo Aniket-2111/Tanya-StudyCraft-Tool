@@ -132,14 +132,14 @@ export default function SubjectsPage() {
     <div className="mx-auto max-w-6xl space-y-6 animate-fade-in">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">{t.nav.subjects}</h1>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-neutral-500">
           Organize courses, syllabus topics, and see linked notes, PDFs, quizzes, and flashcards.
         </p>
       </div>
 
       <form onSubmit={addSubject} className="sc-card grid gap-3 p-5 sm:grid-cols-12 sm:items-end">
         <div className="sm:col-span-4">
-          <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
+          <label className="mb-1 block text-xs font-medium text-neutral-600 dark:text-neutral-400">
             Subject Name
           </label>
           <input
@@ -151,7 +151,7 @@ export default function SubjectsPage() {
           />
         </div>
         <div className="sm:col-span-2">
-          <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
+          <label className="mb-1 block text-xs font-medium text-neutral-600 dark:text-neutral-400">
             Code (optional)
           </label>
           <input
@@ -162,7 +162,7 @@ export default function SubjectsPage() {
           />
         </div>
         <div className="sm:col-span-2">
-          <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
+          <label className="mb-1 block text-xs font-medium text-neutral-600 dark:text-neutral-400">
             Goal hrs/week
           </label>
           <input
@@ -175,7 +175,7 @@ export default function SubjectsPage() {
           />
         </div>
         <div className="sm:col-span-2">
-          <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
+          <label className="mb-1 block text-xs font-medium text-neutral-600 dark:text-neutral-400">
             Color
           </label>
           <div className="flex flex-wrap gap-1.5 py-1">
@@ -186,7 +186,7 @@ export default function SubjectsPage() {
                 aria-label={`Select color ${c}`}
                 onClick={() => setColor(c)}
                 className={`h-6 w-6 rounded-full transition ${
-                  color === c ? 'ring-2 ring-slate-900 ring-offset-2 dark:ring-white dark:ring-offset-slate-900' : ''
+                  color === c ? 'ring-2 ring-neutral-900 ring-offset-2 dark:ring-white dark:ring-offset-neutral-900' : ''
                 }`}
                 style={{ backgroundColor: c }}
               />
@@ -204,8 +204,8 @@ export default function SubjectsPage() {
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="space-y-2.5">
           {subjects.length === 0 ? (
-            <div className="sc-card p-6 text-center text-sm text-slate-500">
-              <FolderKanban className="mx-auto mb-2 h-8 w-8 text-slate-400" />
+            <div className="sc-card p-6 text-center text-sm text-neutral-500">
+              <FolderKanban className="mx-auto mb-2 h-8 w-8 text-neutral-400" />
               No subjects yet. Add your first subject above.
             </div>
           ) : (
@@ -219,8 +219,8 @@ export default function SubjectsPage() {
                   onClick={() => setSelectedId(sub.id)}
                   className={`sc-card flex w-full flex-col gap-2 p-4 text-left transition ${
                     selectedId === sub.id
-                      ? 'border-indigo-500 ring-2 ring-indigo-500/20'
-                      : 'hover:border-slate-300 dark:hover:border-slate-700'
+                      ? 'border-neutral-700 ring-2 ring-neutral-900/20'
+                      : 'hover:border-neutral-300 dark:hover:border-neutral-700'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -231,13 +231,13 @@ export default function SubjectsPage() {
                       />
                       <span className="truncate font-semibold">{sub.name}</span>
                     </div>
-                    {sub.code && <span className="sc-badge bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">{sub.code}</span>}
+                    {sub.code && <span className="sc-badge bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">{sub.code}</span>}
                   </div>
-                  <div className="flex items-center justify-between text-xs text-slate-500">
+                  <div className="flex items-center justify-between text-xs text-neutral-500">
                     <span>{sub.goalHoursPerWeek}h / week goal</span>
                     <span>{pct}% syllabus</span>
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
                     <div
                       className="h-full rounded-full transition-all"
                       style={{ width: `${pct}%`, backgroundColor: sub.color }}
@@ -251,7 +251,7 @@ export default function SubjectsPage() {
 
         <div className="lg:col-span-2">
           {!selected ? (
-            <div className="sc-card p-8 text-center text-sm text-slate-500">
+            <div className="sc-card p-8 text-center text-sm text-neutral-500">
               Select a subject to manage its syllabus checklist and view linked resources.
             </div>
           ) : (
@@ -264,7 +264,7 @@ export default function SubjectsPage() {
                   />
                   <div>
                     <h2 className="text-xl font-bold">{selected.name}</h2>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-neutral-500">
                       {selected.code ? `${selected.code} · ` : ''}
                       Target: {selected.goalHoursPerWeek} hours/week
                     </p>
@@ -273,7 +273,7 @@ export default function SubjectsPage() {
                 <button
                   type="button"
                   onClick={() => deleteSubject(selected.id)}
-                  className="sc-btn-secondary text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                  className="sc-btn-secondary text-neutral-900 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-900/40"
                 >
                   <Trash2 className="h-4 w-4" />
                   Delete
@@ -289,10 +289,10 @@ export default function SubjectsPage() {
                 ].map((stat) => {
                   const Icon = stat.icon;
                   return (
-                    <div key={stat.label} className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
-                      <Icon className="h-4 w-4 text-slate-400" />
+                    <div key={stat.label} className="rounded-xl bg-neutral-50 p-3 dark:bg-neutral-800/60">
+                      <Icon className="h-4 w-4 text-neutral-400" />
                       <p className="mt-1.5 text-lg font-bold">{stat.count}</p>
-                      <p className="text-xs text-slate-500">{stat.label}</p>
+                      <p className="text-xs text-neutral-500">{stat.label}</p>
                     </div>
                   );
                 })}
@@ -313,12 +313,12 @@ export default function SubjectsPage() {
                 </form>
                 <ul className="mt-3 space-y-2">
                   {selected.topics.length === 0 ? (
-                    <p className="text-xs text-slate-500">No syllabus topics yet.</p>
+                    <p className="text-xs text-neutral-500">No syllabus topics yet.</p>
                   ) : (
                     selected.topics.map((tp) => (
                       <li
                         key={tp.id}
-                        className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-800"
+                        className="flex items-center justify-between gap-2 rounded-xl border border-neutral-200 px-3 py-2 text-sm dark:border-neutral-800"
                       >
                         <button
                           type="button"
@@ -326,11 +326,11 @@ export default function SubjectsPage() {
                           className="flex flex-1 items-center gap-2 text-left"
                         >
                           {tp.completed ? (
-                            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                            <CheckCircle2 className="h-4 w-4 shrink-0 text-neutral-700" />
                           ) : (
-                            <Circle className="h-4 w-4 shrink-0 text-slate-400" />
+                            <Circle className="h-4 w-4 shrink-0 text-neutral-400" />
                           )}
-                          <span className={tp.completed ? 'line-through text-slate-400' : ''}>
+                          <span className={tp.completed ? 'line-through text-neutral-400' : ''}>
                             {tp.title}
                           </span>
                         </button>
@@ -338,7 +338,7 @@ export default function SubjectsPage() {
                           type="button"
                           aria-label="Remove topic"
                           onClick={() => removeTopic(tp.id)}
-                          className="text-slate-400 hover:text-rose-500"
+                          className="text-neutral-400 hover:text-neutral-700"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>

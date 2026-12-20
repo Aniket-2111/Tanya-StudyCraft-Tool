@@ -154,17 +154,17 @@ export default function StudentToolsPage() {
 
   if (focusFullscreen) {
     return (
-      <div className="fixed inset-0 z-[90] flex flex-col items-center justify-center bg-slate-950 p-6 text-white">
+      <div className="fixed inset-0 z-[90] flex flex-col items-center justify-center bg-neutral-950 p-6 text-white">
         <button
           type="button"
           onClick={() => setFocusFullscreen(false)}
-          className="absolute right-6 top-6 rounded-xl border border-slate-700 px-3 py-2 text-xs text-slate-300 hover:bg-slate-800"
+          className="absolute right-6 top-6 rounded-xl border border-neutral-700 px-3 py-2 text-xs text-neutral-300 hover:bg-neutral-800"
         >
           <Minimize2 className="mr-1 inline h-4 w-4" /> Exit Focus Mode
         </button>
-        <p className="text-xs font-semibold uppercase tracking-widest text-indigo-400">Deep Focus Mode</p>
+        <p className="text-xs font-semibold uppercase tracking-widest text-neutral-400">Deep Focus Mode</p>
         <p className="mt-4 font-mono text-7xl font-bold sm:text-8xl">{formatDuration(focusSec)}</p>
-        <p className="mt-6 max-w-md text-center text-sm text-slate-400">
+        <p className="mt-6 max-w-md text-center text-sm text-neutral-400">
           {getDailyMotivation(preferences.language)}
         </p>
         <div className="mt-8 flex gap-3">
@@ -178,7 +178,7 @@ export default function StudentToolsPage() {
               setFocusRun(false);
               setFocusSec(25 * 60);
             }}
-            className="sc-btn-secondary border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700"
+            className="sc-btn-secondary border-neutral-700 bg-neutral-800 text-neutral-200 hover:bg-neutral-700"
           >
             <RotateCcw className="h-4 w-4" /> Reset
           </button>
@@ -191,13 +191,13 @@ export default function StudentToolsPage() {
     <div className="mx-auto max-w-5xl space-y-6 animate-fade-in">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">{t.nav.tools}</h1>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-neutral-500">
           Offline everyday utilities: timers, safe scientific calculator, GPA, word counter, units, and citations.
         </p>
       </div>
 
-      <div className="sc-card flex items-center gap-2.5 bg-indigo-50/70 px-4 py-3 text-sm text-indigo-900 dark:bg-indigo-950/30 dark:text-indigo-200">
-        <Sparkles className="h-4 w-4 shrink-0 text-amber-500" />
+      <div className="sc-card flex items-center gap-2.5 bg-neutral-100/70 px-4 py-3 text-sm text-neutral-900 dark:bg-neutral-900/30 dark:text-neutral-200">
+        <Sparkles className="h-4 w-4 shrink-0 text-neutral-700" />
         <span>{getDailyMotivation(preferences.language)}</span>
       </div>
 
@@ -217,8 +217,8 @@ export default function StudentToolsPage() {
             onClick={() => setTab(item.id as ToolTab)}
             className={`rounded-xl px-3.5 py-2 text-xs font-medium transition ${
               tab === item.id
-                ? 'bg-indigo-600 text-white'
-                : 'border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
+                ? 'bg-neutral-950 text-white dark:bg-white dark:text-neutral-950'
+                : 'border border-neutral-200 bg-white text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300'
             }`}
           >
             {item.label}
@@ -230,7 +230,7 @@ export default function StudentToolsPage() {
         <div className="grid gap-4 md:grid-cols-2">
           <div className="sc-card space-y-4 p-6 text-center">
             <h2 className="flex items-center justify-center gap-2 text-base font-semibold">
-              <Clock className="h-4 w-4 text-indigo-500" /> Stopwatch
+              <Clock className="h-4 w-4 text-neutral-700" /> Stopwatch
             </h2>
             <p className="font-mono text-5xl font-bold">{formatDuration(swSec)}</p>
             <div className="flex justify-center gap-2">
@@ -246,7 +246,7 @@ export default function StudentToolsPage() {
               </button>
             </div>
             {laps.length > 0 && (
-              <div className="max-h-28 space-y-1 overflow-y-auto text-xs text-slate-500">
+              <div className="max-h-28 space-y-1 overflow-y-auto text-xs text-neutral-500">
                 {laps.map((l, i) => (
                   <p key={`${l}-${i}`}>Lap {laps.length - i}: {formatDuration(l)}</p>
                 ))}
@@ -270,7 +270,7 @@ export default function StudentToolsPage() {
                   if (!cdRun) setCdSec(m * 60);
                 }}
               />
-              <span className="text-xs text-slate-500">minutes</span>
+              <span className="text-xs text-neutral-500">minutes</span>
             </div>
             <div className="flex justify-center gap-2">
               <button type="button" onClick={() => setCdRun((r) => !r)} className="sc-btn-primary">
@@ -289,15 +289,15 @@ export default function StudentToolsPage() {
         <div className="sc-card max-w-xl space-y-4 p-6">
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-base font-semibold">
-              <Calculator className="h-4 w-4 text-indigo-500" /> Safe Scientific Calculator
+              <Calculator className="h-4 w-4 text-neutral-700" /> Safe Scientific Calculator
             </h2>
-            <div className="flex gap-1 rounded-lg bg-slate-100 p-0.5 text-xs dark:bg-slate-800">
+            <div className="flex gap-1 rounded-lg bg-neutral-100 p-0.5 text-xs dark:bg-neutral-800">
               {(['deg', 'rad'] as const).map((m) => (
                 <button
                   key={m}
                   type="button"
                   onClick={() => setAngleMode(m)}
-                  className={`rounded-md px-2.5 py-1 font-medium uppercase ${angleMode === m ? 'bg-indigo-600 text-white' : ''}`}
+                  className={`rounded-md px-2.5 py-1 font-medium uppercase ${angleMode === m ? 'bg-neutral-950 text-white dark:bg-white dark:text-neutral-950' : ''}`}
                 >
                   {m}
                 </button>
@@ -317,7 +317,7 @@ export default function StudentToolsPage() {
                 key={tok}
                 type="button"
                 onClick={() => setExpr((prev) => prev + tok)}
-                className="rounded-lg bg-slate-100 px-2.5 py-1.5 font-mono text-xs hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700"
+                className="rounded-lg bg-neutral-100 px-2.5 py-1.5 font-mono text-xs hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700"
               >
                 {tok}
               </button>
@@ -328,12 +328,12 @@ export default function StudentToolsPage() {
             <button type="button" onClick={() => { setExpr(''); setCalcResult(''); setCalcErr(''); }} className="sc-btn-secondary">Clear</button>
           </div>
           {calcResult && (
-            <div className="rounded-xl bg-emerald-50 p-4 font-mono text-2xl font-bold text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200">
+            <div className="rounded-xl bg-neutral-100 p-4 font-mono text-2xl font-bold text-neutral-900 dark:bg-neutral-900/40 dark:text-neutral-200">
               = {calcResult}
             </div>
           )}
-          {calcErr && <p className="text-xs text-rose-500">{calcErr}</p>}
-          <p className="text-[11px] text-slate-400">Uses a custom safe parser (never calls eval).</p>
+          {calcErr && <p className="text-xs text-neutral-700">{calcErr}</p>}
+          <p className="text-[11px] text-neutral-400">Uses a custom safe parser (never calls eval).</p>
         </div>
       )}
 
@@ -343,17 +343,17 @@ export default function StudentToolsPage() {
             <h2 className="text-base font-semibold">Percentage Calculator</h2>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-xs text-slate-500">Marks Obtained</label>
+                <label className="mb-1 block text-xs text-neutral-500">Marks Obtained</label>
                 <input type="number" className="sc-input" value={obt} onChange={(e) => setObt(e.target.value)} />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-500">Total Marks</label>
+                <label className="mb-1 block text-xs text-neutral-500">Total Marks</label>
                 <input type="number" className="sc-input" value={tot} onChange={(e) => setTot(e.target.value)} />
               </div>
             </div>
-            <div className="rounded-xl bg-indigo-50 p-4 text-center dark:bg-indigo-950/30">
-              <p className="text-xs text-slate-500">Percentage</p>
-              <p className="text-3xl font-bold text-indigo-700 dark:text-indigo-300">{pctResult}%</p>
+            <div className="rounded-xl bg-neutral-100 p-4 text-center dark:bg-neutral-900/30">
+              <p className="text-xs text-neutral-500">Percentage</p>
+              <p className="text-3xl font-bold text-neutral-900 dark:text-neutral-400">{pctResult}%</p>
             </div>
           </div>
 
@@ -361,7 +361,7 @@ export default function StudentToolsPage() {
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-base font-semibold">GPA / CGPA Calculator</h2>
               <select
-                className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs dark:border-slate-700 dark:bg-slate-800"
+                className="rounded-lg border border-neutral-200 bg-white px-2 py-1 text-xs dark:border-neutral-700 dark:bg-neutral-800"
                 value={scaleId}
                 onChange={(e) => setScaleId(e.target.value as 'indian-10' | 'us-4' | 'percentage')}
               >
@@ -396,7 +396,7 @@ export default function StudentToolsPage() {
                   <button
                     type="button"
                     onClick={() => setCourses((p) => p.filter((_, idx) => idx !== i))}
-                    className="col-span-1 flex items-center justify-center text-slate-400 hover:text-rose-500"
+                    className="col-span-1 flex items-center justify-center text-neutral-400 hover:text-neutral-700"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -410,9 +410,9 @@ export default function StudentToolsPage() {
             >
               <Plus className="h-3.5 w-3.5" /> Add Course
             </button>
-            <div className="rounded-xl bg-emerald-50 p-4 text-center dark:bg-emerald-950/30">
-              <p className="text-xs text-slate-500">Estimated GPA ({gpaResult.totalCredits} credits)</p>
-              <p className="text-3xl font-bold text-emerald-700 dark:text-emerald-300">
+            <div className="rounded-xl bg-neutral-100 p-4 text-center dark:bg-neutral-900/30">
+              <p className="text-xs text-neutral-500">Estimated GPA ({gpaResult.totalCredits} credits)</p>
+              <p className="text-3xl font-bold text-neutral-900 dark:text-neutral-400">
                 {gpaResult.gpa} / {gpaResult.scaleMax}
               </p>
             </div>
@@ -424,7 +424,7 @@ export default function StudentToolsPage() {
         <div className="sc-card space-y-4 p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base font-semibold">Word, Character & Reading Time Counter</h2>
-            <Link href="/tutor" className="text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400">
+            <Link href="/tutor" className="text-xs font-medium text-neutral-900 hover:underline dark:text-neutral-400">
               Need AI Summary? Open AI Tutor →
             </Link>
           </div>
@@ -443,9 +443,9 @@ export default function StudentToolsPage() {
               { label: 'Sentences', value: metrics.sentences },
               { label: 'Reading Time', value: `${metrics.readingTimeMinutes} min` },
             ].map((m) => (
-              <div key={m.label} className="rounded-xl bg-slate-50 p-3 text-center dark:bg-slate-800/60">
+              <div key={m.label} className="rounded-xl bg-neutral-50 p-3 text-center dark:bg-neutral-800/60">
                 <p className="text-xl font-bold">{m.value}</p>
-                <p className="text-xs text-slate-500">{m.label}</p>
+                <p className="text-xs text-neutral-500">{m.label}</p>
               </div>
             ))}
           </div>
@@ -472,8 +472,8 @@ export default function StudentToolsPage() {
               {unitOptions.map((u) => <option key={u} value={u}>{u}</option>)}
             </select>
           </div>
-          <div className="rounded-xl bg-indigo-50 p-4 text-center dark:bg-indigo-950/30">
-            <p className="text-2xl font-bold text-indigo-700 dark:text-indigo-300">
+          <div className="rounded-xl bg-neutral-100 p-4 text-center dark:bg-neutral-900/30">
+            <p className="text-2xl font-bold text-neutral-900 dark:text-neutral-400">
               {Number.isFinite(converted) ? `${converted} ${toUnit}` : '—'}
             </p>
           </div>
@@ -496,7 +496,7 @@ export default function StudentToolsPage() {
             <input className="sc-input" placeholder="Journal / Publisher" value={citeSource} onChange={(e) => setCiteSource(e.target.value)} />
             <input className="sc-input" placeholder="URL (optional)" value={citeUrl} onChange={(e) => setCiteUrl(e.target.value)} />
           </div>
-          <div className="rounded-xl bg-slate-50 p-4 text-sm dark:bg-slate-800/70">
+          <div className="rounded-xl bg-neutral-50 p-4 text-sm dark:bg-neutral-800/70">
             <p>{citation}</p>
             <button
               type="button"
@@ -515,7 +515,7 @@ export default function StudentToolsPage() {
       {tab === 'focus' && (
         <div className="sc-card flex flex-col items-center space-y-4 p-8 text-center">
           <h2 className="text-xl font-bold">Distraction-Free Focus Mode</h2>
-          <p className="max-w-md text-sm text-slate-500">
+          <p className="max-w-md text-sm text-neutral-500">
             Hide the sidebar and navigation for a clean full-screen timer while studying.
           </p>
           <p className="font-mono text-5xl font-bold">{formatDuration(focusSec)}</p>

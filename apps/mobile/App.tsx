@@ -105,7 +105,7 @@ export default function App() {
             const active = tab === item.id;
             return (
               <Pressable key={item.id} onPress={() => setTab(item.id)} style={styles.tabItem}>
-                <Text style={[styles.tabText, { color: active ? '#4F46E5' : palette.textSubtle, fontWeight: active ? '800' : '600' }]}>
+                <Text style={[styles.tabText, { color: active ? '#111111' : palette.textSubtle, fontWeight: active ? '800' : '600' }]}>
                   {item.label}
                 </Text>
               </Pressable>
@@ -131,8 +131,8 @@ const styles = StyleSheet.create({
   badge: {
     fontSize: 10,
     fontWeight: '700',
-    color: '#047857',
-    backgroundColor: '#ECFDF5',
+    color: '#171717',
+    backgroundColor: '#F5F5F5',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 999,
