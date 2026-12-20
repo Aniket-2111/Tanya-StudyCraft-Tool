@@ -580,9 +580,88 @@ export default function FlowStudioPage() {
           </button>
         </div>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-12">
-          {/* Controls Column */}
-          <div className="sc-card flex flex-col gap-4 p-4 lg:col-span-4">
+        <div className="grid gap-4 lg:grid-cols-12 items-start">
+          {/* LEFT: Page Thumbnails (tall scrollable panel with crisp landscape slides) */}
+          <div className="sc-card flex flex-col gap-3 p-4 lg:col-span-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-semibold">Page Thumbnails ({pages.length})</h2>
+                <p className="text-[11px] text-neutral-500">
+                  {selectedPages.length} selected · Drag to reorder · Shift+click to multi-select
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={selectedPages.length === 0}
+                onClick={handleRemoveSelected}
+                className="sc-btn-danger py-1 px-2.5 text-[11px]"
+              >
+                <Trash2 className="h-3.5 w-3.5" /> Remove ({selectedPages.length})
+              </button>
+            </div>
+            <div className="grid max-h-[72vh] grid-cols-2 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-3 lg:grid-cols-2">
+              {pages.map((item, idx) => (
+                <div
+                  key={item.id}
+                  draggable
+                  onDragStart={() => setDragIdx(idx)}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={() => handleDropReorder(idx)}
+                  onClick={() => setActivePageId(item.id)}
+                  className={`cursor-pointer rounded-xl border p-1.5 transition ${
+                    activeItem?.id === item.id
+                      ? 'border-neutral-950 ring-2 ring-neutral-950/20 dark:border-white dark:ring-white/20'
+                      : item.selected
+                      ? 'border-neutral-300 bg-white dark:border-neutral-700 dark:bg-neutral-900'
+                      : 'border-dashed border-neutral-200 opacity-50 dark:border-neutral-800'
+                  }`}
+                >
+                  <div className="flex aspect-[16/10] items-center justify-center overflow-hidden rounded bg-neutral-100 dark:bg-neutral-800">
+                    {item.thumbUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={item.thumbUrl} alt={`Page ${item.pageIndex + 1}`} className="max-h-full max-w-full object-contain" />
+                    ) : (
+                      <span className="text-[10px] text-neutral-400">{item.pageIndex + 1}</span>
+                    )}
+                  </div>
+                  <div className="mt-1.5 flex items-center justify-between px-0.5 text-[10px]">
+                    <input
+                      type="checkbox"
+                      checked={item.selected}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (e.shiftKey && lastClickedIdx !== null) {
+                          const start = Math.min(lastClickedIdx, idx);
+                          const end = Math.max(lastClickedIdx, idx);
+                          const targetVal = !item.selected;
+                          setPages((prev) =>
+                            prev.map((p, i) =>
+                              i >= start && i <= end ? { ...p, selected: targetVal } : p
+                            )
+                          );
+                        } else {
+                          setPages((prev) =>
+                            prev.map((p) =>
+                              p.id === item.id ? { ...p, selected: !p.selected } : p
+                            )
+                          );
+                        }
+                        setLastClickedIdx(idx);
+                      }}
+                      onChange={() => {}}
+                      className="rounded accent-neutral-900"
+                    />
+                    <span className="font-mono text-neutral-500">#{idx + 1}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* RIGHT: Sticky Controls + Live Preview */}
+          <div className="space-y-4 lg:col-span-7 lg:sticky lg:top-16">
+            {/* Controls Card */}
+            <div className="sc-card flex flex-col gap-4 p-4">
             <div className="grid grid-cols-3 gap-1 rounded-xl bg-neutral-100 p-1 dark:bg-neutral-800">
               {[
                 { id: 'pages', label: 'Pages', icon: Layers },
@@ -959,10 +1038,11 @@ export default function FlowStudioPage() {
                 )}
               </div>
             )}
+            {/* End Controls Card — Live Preview card follows right below */}
           </div>
 
-          {/* Preview & Thumbnails Column */}
-          <div className="space-y-4 lg:col-span-8">
+          {/* Live Preview Card */}
+          <div className="space-y-4">
             <div className="sc-card space-y-3 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-sm font-semibold">
@@ -1112,70 +1192,7 @@ export default function FlowStudioPage() {
                 </div>
               )}
             </div>
-
-            {/* Reorderable Thumbnails */}
-            <div className="sc-card p-4">
-              <p className="mb-3 text-xs font-semibold text-neutral-500">
-                Page Thumbnails (drag &amp; drop to reorder · click to inspect)
-              </p>
-              <div className="grid max-h-[380px] grid-cols-3 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-4 md:grid-cols-6">
-                {pages.map((item, idx) => (
-                  <div
-                    key={item.id}
-                    draggable
-                    onDragStart={() => setDragIdx(idx)}
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={() => handleDropReorder(idx)}
-                    onClick={() => setActivePageId(item.id)}
-                    className={`cursor-pointer rounded-xl border p-1.5 transition ${
-                      activeItem?.id === item.id
-                        ? 'border-neutral-700 ring-2 ring-neutral-900/20'
-                        : item.selected
-                        ? 'border-neutral-300 bg-white dark:border-neutral-700 dark:bg-neutral-900'
-                        : 'border-dashed border-neutral-200 opacity-50 dark:border-neutral-800'
-                    }`}
-                  >
-                    <div className="flex aspect-[3/4] items-center justify-center overflow-hidden rounded bg-neutral-100 dark:bg-neutral-800">
-                      {item.thumbUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={item.thumbUrl} alt={`Page ${item.pageIndex + 1}`} className="max-h-full max-w-full object-contain" />
-                      ) : (
-                        <span className="text-[10px] text-neutral-400">{item.pageIndex + 1}</span>
-                      )}
-                    </div>
-                    <div className="mt-1 flex items-center justify-between px-0.5 text-[10px]">
-                      <input
-                        type="checkbox"
-                        checked={item.selected}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (e.shiftKey && lastClickedIdx !== null) {
-                            const start = Math.min(lastClickedIdx, idx);
-                            const end = Math.max(lastClickedIdx, idx);
-                            const targetVal = !item.selected;
-                            setPages((prev) =>
-                              prev.map((p, i) =>
-                                i >= start && i <= end ? { ...p, selected: targetVal } : p
-                              )
-                            );
-                          } else {
-                            setPages((prev) =>
-                              prev.map((p) =>
-                                p.id === item.id ? { ...p, selected: !p.selected } : p
-                              )
-                            );
-                          }
-                          setLastClickedIdx(idx);
-                        }}
-                        onChange={() => {}}
-                        className="rounded accent-neutral-900"
-                      />
-                      <span className="font-mono text-neutral-500">#{idx + 1}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+          </div>
           </div>
         </div>
       )}
