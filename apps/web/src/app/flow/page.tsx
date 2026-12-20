@@ -106,6 +106,7 @@ export default function FlowStudioPage() {
   const [progress, setProgress] = useState({ current: 0, total: 0, stage: '' });
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [exportFileName, setExportFileName] = useState('');
+  const [lastExport, setLastExport] = useState<{ name: string; sheets: number } | null>(null);
   const cancelRef = useRef(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -405,9 +406,15 @@ export default function FlowStudioPage() {
   const clearWorkspace = () => {
     setSources([]);
     setPages([]);
+    setUndoStack([]);
+    setRedoStack([]);
+    setLastClickedIdx(null);
+    setRangeInput('');
     setActivePageId(null);
     setBeforeUrl('');
     setAfterUrl('');
+    setPreviewDarkDetected(false);
+    setPanel('pages');
   };
 
   const buildDefaultExportName = () => {
@@ -458,7 +465,9 @@ export default function FlowStudioPage() {
         );
         const verify = await inspectPdf(result.bytes);
         downloadBytes(result.bytes, outName, 'application/pdf');
-        toast(`Verified & exported ${verify.pageCount} vector sheet(s) locally!`, 'success');
+        setLastExport({ name: outName, sheets: verify.pageCount });
+        clearWorkspace();
+        toast(`Downloaded "${outName}" (${verify.pageCount} sheet(s)). Ready for your next PDF!`, 'success');
       } else {
         const renderedImages: Array<{ bytes: Uint8Array; mimeType: 'image/jpeg' }> = [];
         for (let i = 0; i < targets.length; i++) {
@@ -492,7 +501,9 @@ export default function FlowStudioPage() {
         const result = await imposeRasterImagesNUp(renderedImages, effectiveLayout);
         const verify = await inspectPdf(result.bytes);
         downloadBytes(result.bytes, outName, 'application/pdf');
-        toast(`Verified & exported ${verify.pageCount} sheet(s) locally!`, 'success');
+        setLastExport({ name: outName, sheets: verify.pageCount });
+        clearWorkspace();
+        toast(`Downloaded "${outName}" (${verify.pageCount} sheet(s)). Ready for your next PDF!`, 'success');
       }
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Export failed.', 'error');
@@ -577,7 +588,24 @@ export default function FlowStudioPage() {
 
       {/* Dropzone when empty */}
       {pages.length === 0 ? (
-        <div
+        <div className="space-y-4">
+          {lastExport && (
+            <div className="sc-card flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs">
+              <span>
+                <strong>Done!</strong> Downloaded{' '}
+                <span className="font-mono font-semibold">{lastExport.name}</span> ({lastExport.sheets}{' '}
+                {lastExport.sheets === 1 ? 'sheet' : 'sheets'}). Ready for your next PDF.
+              </span>
+              <button
+                type="button"
+                onClick={() => setLastExport(null)}
+                className="text-neutral-500 underline hover:text-neutral-950 dark:hover:text-white"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+          <div
           onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
           onDragLeave={() => setDragOver(false)}
           onDrop={(e) => {
@@ -601,6 +629,7 @@ export default function FlowStudioPage() {
           <button type="button" onClick={() => fileInputRef.current?.click()} className="sc-btn-primary mt-5">
             <Upload className="h-4 w-4" /> Select PDF Files
           </button>
+          </div>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-12 xl:items-start">
