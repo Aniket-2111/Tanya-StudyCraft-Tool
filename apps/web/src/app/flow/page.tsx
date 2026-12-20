@@ -97,7 +97,7 @@ export default function FlowStudioPage() {
   const [dpiScale, setDpiScale] = useState<number>(1.5); // 1.25=Standard, 1.5=High, 2.0=Print
 
   const [panel, setPanel] = useState<'pages' | 'filters' | 'layout'>('pages');
-  const [previewMode, setPreviewMode] = useState<'side-by-side' | 'after' | 'before' | 'sheet'>('side-by-side');
+  const [previewMode, setPreviewMode] = useState<'side-by-side' | 'after' | 'before' | 'sheet'>('sheet');
   const [beforeUrl, setBeforeUrl] = useState('');
   const [afterUrl, setAfterUrl] = useState('');
   const [previewDarkDetected, setPreviewDarkDetected] = useState(false);
@@ -216,7 +216,7 @@ export default function FlowStudioPage() {
         if (!src) continue;
         try {
           const rendered = await renderPdfPageToCanvas(src.proxy, item.pageIndex + 1, {
-            scale: 0.25,
+            scale: 0.5,
             rotationDelta: item.rotation,
           });
           releaseCanvas(rendered.canvas);
@@ -1136,7 +1136,7 @@ export default function FlowStudioPage() {
               </div>
 
               {previewMode === 'sheet' ? (
-                <div className="rounded-xl bg-neutral-200/70 p-4 dark:bg-neutral-950">
+                <div className="rounded-xl bg-neutral-200/70 p-2.5 dark:bg-neutral-950">
                   {(() => {
                     const paperPt = resolvePaperPoints(
                       effectiveLayout.paperSize,
@@ -1153,8 +1153,8 @@ export default function FlowStudioPage() {
 
                     return (
                       <div
-                        className={`relative mx-auto overflow-hidden rounded border border-neutral-300 bg-white ${
-                          layout.orientation === 'landscape' ? 'max-w-xl' : 'max-w-sm'
+                        className={`relative mx-auto w-full overflow-hidden rounded border border-neutral-300 bg-white ${
+                          layout.orientation === 'landscape' ? 'max-w-full' : 'max-w-[560px]'
                         }`}
                         style={{ aspectRatio: `${paperWMm} / ${paperHMm}` }}
                       >
