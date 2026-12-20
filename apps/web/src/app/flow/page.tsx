@@ -33,6 +33,7 @@ import {
   inspectPdf,
   parsePageRange,
   resolveGridForNUp,
+  resolvePaperPoints,
   type ArrangementMode,
   type FlowFilterSettings,
   type FlowLayoutConfig,
@@ -87,6 +88,7 @@ export default function FlowStudioPage() {
   const [filterScope, setFilterScope] = useState<'all' | 'selected' | 'current'>('all');
   const [layout, setLayout] = useState<FlowLayoutConfig>({ ...DEFAULT_FLOW_LAYOUT });
   const [includeStudentStamp, setIncludeStudentStamp] = useState(false);
+  const [customStampText, setCustomStampText] = useState('');
   const [useCustomGrid, setUseCustomGrid] = useState(false);
   const [customRows, setCustomRows] = useState(2);
   const [customCols, setCustomCols] = useState(3);
@@ -111,10 +113,13 @@ export default function FlowStudioPage() {
 
   const studentStampText = useMemo(() => {
     if (!includeStudentStamp) return undefined;
-    return [preferences.displayName, preferences.defaultSubject, preferences.course]
+    const manual = customStampText.trim();
+    if (manual) return manual;
+    const profileLine = [preferences.displayName, preferences.defaultSubject, preferences.course]
       .filter(Boolean)
       .join(' · ');
-  }, [includeStudentStamp, preferences]);
+    return profileLine || 'Student';
+  }, [includeStudentStamp, customStampText, preferences]);
 
   const effectiveLayout = useMemo<FlowLayoutConfig>(
     () => ({
@@ -589,7 +594,11 @@ export default function FlowStudioPage() {
                   <button
                     key={t.id}
                     type="button"
-                    onClick={() => setPanel(t.id as 'pages' | 'filters' | 'layout')}
+                    onClick={() => {
+                      const next = t.id as 'pages' | 'filters' | 'layout';
+                      setPanel(next);
+                      if (next === 'layout') setPreviewMode('sheet');
+                    }}
                     className={`inline-flex items-center justify-center gap-1 rounded-lg py-1.5 text-xs font-semibold transition ${
                       panel === t.id
                         ? 'bg-white text-neutral-900 shadow-sm dark:bg-neutral-900 dark:text-neutral-400'
@@ -863,8 +872,10 @@ export default function FlowStudioPage() {
                       className="sc-input py-1"
                       value={layout.marginMm.top}
                       onChange={(e) => {
-                        const v = Math.max(0, Number(e.target.value) || 0);
+                        const raw = Number(e.target.value);
+                        const v = Number.isFinite(raw) ? Math.max(0, Math.min(40, raw)) : 0;
                         setLayout((l) => ({ ...l, marginMm: { top: v, right: v, bottom: v, left: v } }));
+                        setPreviewMode('sheet');
                       }}
                     />
                   </div>
@@ -876,25 +887,65 @@ export default function FlowStudioPage() {
                       max={30}
                       className="sc-input py-1"
                       value={layout.bindingGutterMm}
-                      onChange={(e) => setLayout((l) => ({ ...l, bindingGutterMm: Math.max(0, Number(e.target.value) || 0) }))}
+                      onChange={(e) => {
+                        const raw = Number(e.target.value);
+                        const v = Number.isFinite(raw) ? Math.max(0, Math.min(30, raw)) : 0;
+                        setLayout((l) => ({ ...l, bindingGutterMm: v }));
+                        setPreviewMode('sheet');
+                      }}
                     />
                   </div>
                 </div>
 
                 <div className="flex flex-wrap gap-3">
-                  <label className="flex items-center gap-1.5">
-                    <input type="checkbox" checked={layout.drawBorder} onChange={(e) => setLayout((l) => ({ ...l, drawBorder: e.target.checked }))} />
+                  <label className="flex items-center gap-1.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={layout.drawBorder}
+                      onChange={(e) => {
+                        setLayout((l) => ({ ...l, drawBorder: e.target.checked }));
+                        setPreviewMode('sheet');
+                      }}
+                      className="rounded accent-neutral-900"
+                    />
                     Cell Borders
                   </label>
-                  <label className="flex items-center gap-1.5">
-                    <input type="checkbox" checked={layout.showPageNumbers} onChange={(e) => setLayout((l) => ({ ...l, showPageNumbers: e.target.checked }))} />
+                  <label className="flex items-center gap-1.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={layout.showPageNumbers}
+                      onChange={(e) => {
+                        setLayout((l) => ({ ...l, showPageNumbers: e.target.checked }));
+                        setPreviewMode('sheet');
+                      }}
+                      className="rounded accent-neutral-900"
+                    />
                     Sheet Numbers
                   </label>
-                  <label className="flex items-center gap-1.5">
-                    <input type="checkbox" checked={includeStudentStamp} onChange={(e) => setIncludeStudentStamp(e.target.checked)} />
+                  <label className="flex items-center gap-1.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={includeStudentStamp}
+                      onChange={(e) => {
+                        setIncludeStudentStamp(e.target.checked);
+                        setPreviewMode('sheet');
+                      }}
+                      className="rounded accent-neutral-900"
+                    />
                     Add My Name / Subject
                   </label>
                 </div>
+                {includeStudentStamp && (
+                  <input
+                    className="sc-input py-1.5 text-xs"
+                    placeholder={[preferences.displayName, preferences.defaultSubject, preferences.course].filter(Boolean).join(' · ') || 'e.g., Tanya · Physics'}
+                    value={customStampText}
+                    onChange={(e) => {
+                      setCustomStampText(e.target.value);
+                      setPreviewMode('sheet');
+                    }}
+                  />
+                )}
               </div>
             )}
           </div>
@@ -928,28 +979,89 @@ export default function FlowStudioPage() {
 
               {previewMode === 'sheet' ? (
                 <div className="rounded-xl bg-neutral-200/70 p-4 dark:bg-neutral-950">
-                  <div
-                    className={`mx-auto grid gap-2 rounded bg-white p-3 shadow-none ${
-                      layout.orientation === 'landscape' ? 'aspect-[297/210] max-w-xl' : 'aspect-[210/297] max-w-sm'
-                    }`}
-                    style={{
-                      gridTemplateColumns: `repeat(${grid.cols}, minmax(0, 1fr))`,
-                      gridTemplateRows: `repeat(${grid.rows}, minmax(0, 1fr))`,
-                    }}
-                  >
-                    {firstSheetItems.map((it) => (
-                      <div key={it.id} className="flex items-center justify-center overflow-hidden border border-neutral-200 bg-neutral-50">
-                        {it.thumbUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={it.thumbUrl} alt="" className="max-h-full max-w-full object-contain" />
-                        ) : (
-                          <span className="text-[10px] text-neutral-400">p.{it.pageIndex + 1}</span>
+                  {(() => {
+                    const paperPt = resolvePaperPoints(
+                      effectiveLayout.paperSize,
+                      effectiveLayout.orientation,
+                      effectiveLayout.customPaperMm
+                    );
+                    const paperWMm = paperPt.width / (72 / 25.4);
+                    const paperHMm = paperPt.height / (72 / 25.4);
+                    const topPct = Math.min(25, ((layout.marginMm.top + (studentStampText ? 5 : 0)) / paperHMm) * 100);
+                    const bottomPct = Math.min(25, ((layout.marginMm.bottom + (layout.showPageNumbers ? 5 : 0)) / paperHMm) * 100);
+                    const leftPct = Math.min(30, ((layout.marginMm.left + layout.bindingGutterMm) / paperWMm) * 100);
+                    const rightPct = Math.min(25, (layout.marginMm.right / paperWMm) * 100);
+                    const gutterPct = Math.min(20, (layout.bindingGutterMm / paperWMm) * 100);
+
+                    return (
+                      <div
+                        className={`relative mx-auto overflow-hidden rounded border border-neutral-300 bg-white ${
+                          layout.orientation === 'landscape' ? 'max-w-xl' : 'max-w-sm'
+                        }`}
+                        style={{ aspectRatio: `${paperWMm} / ${paperHMm}` }}
+                      >
+                        {/* Visual binding gutter strip */}
+                        {layout.bindingGutterMm > 0 && (
+                          <div
+                            title={`Binding Gutter: ${layout.bindingGutterMm} mm`}
+                            className="pointer-events-none absolute inset-y-0 left-0 border-r border-dashed border-neutral-400 bg-neutral-200/60"
+                            style={{ width: `${gutterPct}%` }}
+                          />
+                        )}
+
+                        {/* Optional student header stamp */}
+                        {studentStampText && (
+                          <p
+                            className="pointer-events-none absolute truncate text-[9px] font-medium text-neutral-700"
+                            style={{ top: '2%', left: `${leftPct}%`, right: `${rightPct}%` }}
+                          >
+                            {studentStampText}
+                          </p>
+                        )}
+
+                        {/* Grid area obeying exact Outer Margin + Binding Gutter */}
+                        <div
+                          className="absolute grid gap-1.5"
+                          style={{
+                            top: `${topPct}%`,
+                            bottom: `${bottomPct}%`,
+                            left: `${leftPct}%`,
+                            right: `${rightPct}%`,
+                            gridTemplateColumns: `repeat(${grid.cols}, minmax(0, 1fr))`,
+                            gridTemplateRows: `repeat(${grid.rows}, minmax(0, 1fr))`,
+                          }}
+                        >
+                          {firstSheetItems.map((it) => (
+                            <div
+                              key={it.id}
+                              className={`flex items-center justify-center overflow-hidden bg-neutral-50 ${
+                                layout.drawBorder ? 'border border-neutral-500' : ''
+                              }`}
+                            >
+                              {it.thumbUrl ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img src={it.thumbUrl} alt="" className="max-h-full max-w-full object-contain" />
+                              ) : (
+                                <span className="text-[10px] text-neutral-400">p.{it.pageIndex + 1}</span>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+
+                        {/* Optional sheet page number */}
+                        {layout.showPageNumbers && (
+                          <p
+                            className="pointer-events-none absolute inset-x-0 text-center text-[9px] font-medium text-neutral-700"
+                            style={{ bottom: '2%' }}
+                          >
+                            Sheet 1 / {sheetCount}
+                          </p>
                         )}
                       </div>
-                    ))}
-                  </div>
+                    );
+                  })()}
                   <p className="mt-2 text-center text-[11px] text-neutral-500">
-                    Sheet 1 Preview ({grid.rows}×{grid.cols} grid, {sheetCount} total sheet{sheetCount === 1 ? '' : 's'})
+                    Sheet 1 Preview ({effectiveLayout.paperSize.toUpperCase()} {layout.orientation} · {grid.rows}×{grid.cols} · Margin {layout.marginMm.top}mm · Gutter {layout.bindingGutterMm}mm · {sheetCount} sheet{sheetCount === 1 ? '' : 's'})
                   </p>
                 </div>
               ) : (

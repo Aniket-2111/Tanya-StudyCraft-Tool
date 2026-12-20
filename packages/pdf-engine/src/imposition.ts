@@ -151,9 +151,10 @@ export async function imposeVectorPagesNUp(
     }
   }
 
-  const mTop = mmToPt(layout.marginMm.top);
+  const hasStamp = Boolean(layout.headerStamp?.trim());
+  const mTop = mmToPt(layout.marginMm.top + (hasStamp ? 5 : 0));
   const mRight = mmToPt(layout.marginMm.right);
-  const mBottom = mmToPt(layout.marginMm.bottom + (layout.showPageNumbers ? 4 : 0));
+  const mBottom = mmToPt(layout.marginMm.bottom + (layout.showPageNumbers ? 5 : 0));
   const mLeft = mmToPt(layout.marginMm.left);
   const gutter = mmToPt(layout.bindingGutterMm);
   const gap = mmToPt(layout.cellGapMm);
@@ -230,8 +231,8 @@ export async function imposeVectorPagesNUp(
           y: cellY,
           width: cellW,
           height: cellH,
-          borderColor: rgb(0.8, 0.84, 0.88),
-          borderWidth: 0.5,
+          borderColor: rgb(0.45, 0.45, 0.45),
+          borderWidth: 0.75,
         });
       }
     }
@@ -242,10 +243,10 @@ export async function imposeVectorPagesNUp(
       const tw = font.widthOfTextAtSize(label, size);
       sheet.drawText(label, {
         x: (sheetW - tw) / 2,
-        y: mmToPt(Math.max(3, layout.marginMm.bottom * 0.4)),
+        y: mmToPt(Math.max(2.5, (layout.marginMm.bottom + 5) * 0.35)),
         size,
         font,
-        color: rgb(0.35, 0.4, 0.48),
+        color: rgb(0.2, 0.2, 0.2),
       });
     }
     if (layout.headerStamp?.trim() && font) {
@@ -253,10 +254,10 @@ export async function imposeVectorPagesNUp(
       if (stamp) {
         sheet.drawText(stamp, {
           x: leftPad,
-          y: sheetH - mmToPt(Math.max(4, layout.marginMm.top * 0.55)),
-          size: 8,
+          y: sheetH - mmToPt(Math.max(4.5, (layout.marginMm.top + 5) * 0.45)),
+          size: 8.5,
           font,
-          color: rgb(0.35, 0.35, 0.35),
+          color: rgb(0.2, 0.2, 0.2),
         });
       }
     }
@@ -300,9 +301,10 @@ export async function imposeRasterImagesNUp(
   const perSheet = rows * cols;
   const sheetCount = Math.ceil(images.length / perSheet);
 
-  const mTop = mmToPt(layout.marginMm.top);
+  const hasStamp = Boolean(layout.headerStamp?.trim());
+  const mTop = mmToPt(layout.marginMm.top + (hasStamp ? 5 : 0));
   const mRight = mmToPt(layout.marginMm.right);
-  const mBottom = mmToPt(layout.marginMm.bottom + (layout.showPageNumbers ? 4 : 0));
+  const mBottom = mmToPt(layout.marginMm.bottom + (layout.showPageNumbers ? 5 : 0));
   const mLeft = mmToPt(layout.marginMm.left);
   const gutter = mmToPt(layout.bindingGutterMm);
   const gap = mmToPt(layout.cellGapMm);
@@ -346,8 +348,8 @@ export async function imposeRasterImagesNUp(
           y: cellY,
           width: cellW,
           height: cellH,
-          borderColor: rgb(0.8, 0.84, 0.88),
-          borderWidth: 0.5,
+          borderColor: rgb(0.45, 0.45, 0.45),
+          borderWidth: 0.75,
         });
       }
     }
@@ -358,10 +360,10 @@ export async function imposeRasterImagesNUp(
       const tw = font.widthOfTextAtSize(label, size);
       sheet.drawText(label, {
         x: (sheetW - tw) / 2,
-        y: mmToPt(Math.max(3, layout.marginMm.bottom * 0.4)),
+        y: mmToPt(Math.max(2.5, (layout.marginMm.bottom + 5) * 0.35)),
         size,
         font,
-        color: rgb(0.35, 0.4, 0.48),
+        color: rgb(0.2, 0.2, 0.2),
       });
     }
     if (layout.headerStamp?.trim() && font) {
@@ -369,10 +371,10 @@ export async function imposeRasterImagesNUp(
       if (stamp) {
         sheet.drawText(stamp, {
           x: leftPad,
-          y: sheetH - mmToPt(Math.max(4, layout.marginMm.top * 0.55)),
-          size: 8,
+          y: sheetH - mmToPt(Math.max(4.5, (layout.marginMm.top + 5) * 0.45)),
+          size: 8.5,
           font,
-          color: rgb(0.35, 0.35, 0.35),
+          color: rgb(0.2, 0.2, 0.2),
         });
       }
     }
