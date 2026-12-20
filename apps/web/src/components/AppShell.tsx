@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
+  BookOpen,
   CalendarDays,
   FileText,
   FolderKanban,
@@ -23,12 +24,14 @@ import {
   Smartphone,
   Sun,
   Timer,
+  User,
   Wrench,
   X,
 } from 'lucide-react';
 import { SUPPORTED_LANGUAGES, type LanguageCode } from '@studycraft/shared';
 import { useStudyCraft } from './StudyCraftProvider';
 import { ErrorBoundary } from './ErrorBoundary';
+import { StudentProfileModal } from './StudentProfileModal';
 
 interface NavEntry {
   href: string;
@@ -39,13 +42,16 @@ interface NavEntry {
 }
 
 const NAV_ITEMS: NavEntry[] = [
-  { href: '/', key: 'home', icon: Home, group: 'core' },
-  { href: '/dashboard', key: 'dashboard', icon: LayoutDashboard, group: 'core' },
+  // Most-used core workflow right at the top
   { href: '/flow', label: 'FLOW Studio', icon: Grid2x2, group: 'core' },
-  { href: '/tools-pdf', label: 'PDF Tools', icon: Wrench, group: 'core' },
+  { href: '/tools-pdf', label: 'PDF Tools (18)', icon: Wrench, group: 'core' },
   { href: '/print', label: 'Print Studio', icon: Printer, group: 'core' },
-  { href: '/notes', key: 'notes', icon: NotebookPen, group: 'study' },
-  { href: '/pdf', key: 'pdf', icon: FileText, group: 'study' },
+  { href: '/pdf', label: 'My Documents', icon: FileText, group: 'core' },
+  { href: '/cover', label: 'Notebook Cover', icon: BookOpen, group: 'core' },
+  { href: '/notes', key: 'notes', icon: NotebookPen, group: 'core' },
+  { href: '/dashboard', key: 'dashboard', icon: LayoutDashboard, group: 'core' },
+  { href: '/', key: 'home', icon: Home, group: 'core' },
+  // Study workspace
   { href: '/subjects', key: 'subjects', icon: FolderKanban, group: 'study' },
   { href: '/planner', key: 'planner', icon: CalendarDays, group: 'study' },
   { href: '/quizzes', key: 'quizzes', icon: HelpCircle, group: 'study' },
@@ -53,7 +59,9 @@ const NAV_ITEMS: NavEntry[] = [
   { href: '/rooms', key: 'rooms', icon: Timer, group: 'collab' },
   { href: '/shared', key: 'shared', icon: Share2, group: 'collab' },
   { href: '/tools', key: 'tools', icon: Wrench, group: 'collab' },
+  // System & help
   { href: '/download', label: 'Android App', icon: Smartphone, group: 'system' },
+  { href: '/help', label: 'Help & Guide', icon: HelpCircle, group: 'system' },
   { href: '/settings', key: 'settings', icon: Settings, group: 'system' },
   { href: '/privacy', key: 'privacy', icon: ShieldCheck, group: 'system' },
   { href: '/about', key: 'about', icon: Info, group: 'system' },
@@ -63,6 +71,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { t, preferences, resolvedTheme, setLanguage, setTheme } = useStudyCraft();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
 
   const isHome = pathname === '/';
 
@@ -167,6 +176,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setProfileOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-2.5 py-1.5 text-xs font-medium text-neutral-800 transition hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-900"
+            >
+              <User className="h-3.5 w-3.5" />
+              <span className="max-w-[90px] truncate">{preferences.displayName}</span>
+            </button>
             <select
               aria-label="Select language"
               value={preferences.language}
@@ -240,6 +257,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           })}
         </nav>
       </div>
+      <StudentProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} />
     </div>
   );
 }

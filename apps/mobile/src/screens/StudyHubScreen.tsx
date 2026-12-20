@@ -330,7 +330,7 @@ export function StudyHubScreen({ dark, refreshKey, onChanged }: Props) {
               Operates on your latest imported PDF using pure JS pdf-lib (text stays sharp). Heavy pixel filters require the web FLOW Studio.
             </Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-              {([1, 2, 4, 6, 8, 10, 12, 16] as NUpOption[]).map((n) => (
+              {([1, 2, 3, 4, 6, 8, 9, 12, 16] as NUpOption[]).map((n) => (
                 <Pressable
                   key={n}
                   onPress={() => setNUp(n)}

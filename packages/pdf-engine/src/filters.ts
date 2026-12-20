@@ -7,6 +7,7 @@ export interface FlowFilterSettings {
   bwThreshold: number; // 0..255
   brightness: number; // -100..100
   contrast: number; // -100..100
+  exposure: number; // -100..100 (EV-like gain multiplier)
   sharpness: number; // 0..100
   backgroundClear: number; // 0..100 (pulls near-white grays to pure #FFFFFF)
 }
@@ -20,6 +21,7 @@ export const DEFAULT_FLOW_FILTERS: FlowFilterSettings = {
   bwThreshold: 175,
   brightness: 0,
   contrast: 0,
+  exposure: 0,
   sharpness: 0,
   backgroundClear: 0,
 };
@@ -107,6 +109,7 @@ export function hasActiveFilters(s: FlowFilterSettings): boolean {
     s.blackAndWhite ||
     s.brightness !== 0 ||
     s.contrast !== 0 ||
+    s.exposure !== 0 ||
     s.sharpness > 0 ||
     s.backgroundClear > 0
   );
@@ -170,6 +173,7 @@ export function applyImageFiltersToRgba(
   const shouldInvert = settings.invert || autoDark;
 
   const brightnessOffset = (settings.brightness / 100) * 255;
+  const exposureFactor = settings.exposure !== 0 ? Math.pow(2, settings.exposure / 60) : 1;
   const cVal = Math.max(-99, Math.min(99, settings.contrast)) * 2.55;
   const contrastFactor = (259 * (cVal + 255)) / (255 * (259 - cVal));
   const bgClearStart = settings.backgroundClear > 0 ? 255 - settings.backgroundClear * 1.15 : 256;
@@ -183,6 +187,12 @@ export function applyImageFiltersToRgba(
       r = 255 - r;
       g = 255 - g;
       b = 255 - b;
+    }
+
+    if (settings.exposure !== 0) {
+      r *= exposureFactor;
+      g *= exposureFactor;
+      b *= exposureFactor;
     }
 
     if (settings.brightness !== 0) {

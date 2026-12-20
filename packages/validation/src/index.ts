@@ -207,6 +207,10 @@ export const gradeScaleEntrySchema = z.object({
 
 export const preferencesSchema = z.object({
   displayName: z.string().min(1).max(80),
+  institution: z.string().max(120).optional(),
+  course: z.string().max(120).optional(),
+  defaultSubject: z.string().max(120).optional(),
+  profileSetupDone: z.boolean().optional(),
   language: languageSchema,
   theme: themeSchema,
   dailyTargetMinutes: z.number().int().min(15).max(960),

@@ -38,6 +38,21 @@ export function MoreScreen({ prefs, t, dark, onUpdatePrefs, onChanged }: Props) 
   const [aiEndpoint, setAiEndpoint] = useState(process.env.EXPO_PUBLIC_AI_ENDPOINT ?? '');
   const [aiPrompt, setAiPrompt] = useState('');
   const [aiReply, setAiReply] = useState('');
+  const [nameInput, setNameInput] = useState(prefs.displayName === 'Student' ? '' : prefs.displayName);
+  const [institutionInput, setInstitutionInput] = useState(prefs.institution ?? '');
+  const [courseInput, setCourseInput] = useState(prefs.course ?? '');
+  const [subjectInput, setSubjectInput] = useState(prefs.defaultSubject ?? '');
+
+  const saveLocalProfile = async () => {
+    await onUpdatePrefs({
+      displayName: nameInput.trim() || 'Student',
+      institution: institutionInput.trim() || undefined,
+      course: courseInput.trim() || undefined,
+      defaultSubject: subjectInput.trim() || undefined,
+      profileSetupDone: true,
+    });
+    Alert.alert('Saved Locally', 'Your student profile is stored only on this device.');
+  };
 
   const handleExport = async () => {
     try {
@@ -113,7 +128,18 @@ export function MoreScreen({ prefs, t, dark, onUpdatePrefs, onChanged }: Props) 
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={[styles.heading, { color: palette.text }]}>Settings, AI & Privacy</Text>
+      <Text style={[styles.heading, { color: palette.text }]}>Profile, Settings &amp; Privacy</Text>
+
+      <View style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+        <Text style={[styles.cardTitle, { color: palette.text }]}>Local Student Profile (No Account)</Text>
+        <TextInput placeholder="Your name (e.g., Tanya)" placeholderTextColor={palette.textSubtle} value={nameInput} onChangeText={setNameInput} style={[styles.input, { color: palette.text, borderColor: palette.border }]} />
+        <TextInput placeholder="School / College (optional)" placeholderTextColor={palette.textSubtle} value={institutionInput} onChangeText={setInstitutionInput} style={[styles.input, { color: palette.text, borderColor: palette.border }]} />
+        <TextInput placeholder="Course / Class (optional)" placeholderTextColor={palette.textSubtle} value={courseInput} onChangeText={setCourseInput} style={[styles.input, { color: palette.text, borderColor: palette.border }]} />
+        <TextInput placeholder="Default Subject (optional)" placeholderTextColor={palette.textSubtle} value={subjectInput} onChangeText={setSubjectInput} style={[styles.input, { color: palette.text, borderColor: palette.border }]} />
+        <Pressable onPress={saveLocalProfile} style={styles.primaryBtn}>
+          <Text style={styles.primaryBtnText}>Save Local Profile</Text>
+        </Pressable>
+      </View>
 
       <View style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border }]}>
         <Text style={[styles.cardTitle, { color: palette.text }]}>Language</Text>

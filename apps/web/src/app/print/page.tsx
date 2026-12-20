@@ -26,7 +26,9 @@ import { downloadJson, downloadText, readFileAsUint8Array } from '@/lib/client-f
 import { useStudyCraft } from '@/components/StudyCraftProvider';
 
 export default function PrintStudioPage() {
-  const { toast } = useStudyCraft();
+  const { toast, preferences } = useStudyCraft();
+  const [studentName, setStudentName] = useState(preferences.displayName === 'Student' ? '' : preferences.displayName);
+  const [subjectName, setSubjectName] = useState(preferences.defaultSubject ?? '');
   const [fileName, setFileName] = useState('');
   const [fileSize, setFileSize] = useState(0);
   const [pageCount, setPageCount] = useState(40);
@@ -84,7 +86,12 @@ export default function PrintStudioPage() {
     fileName || 'Sample Estimate (no file attached)',
     { pageCount, copies, colorMode, paperType, sides, binding, pinCode },
     quote
-  );
+  ) + (studentName || subjectName ? `\nStudent: ${studentName || 'Student'}${subjectName ? ` | Subject: ${subjectName}` : ''}` : '');
+
+  const whatsappDestination = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '').replace(/\D/g, '');
+  const whatsappUrl = whatsappDestination
+    ? `https://wa.me/${whatsappDestination}?text=${encodeURIComponent(summaryText)}`
+    : buildWhatsAppShareUrl(summaryText);
 
   const requireConsentAndRun = (fn: () => void) => {
     if (!consentChecked) {
@@ -167,12 +174,20 @@ export default function PrintStudioPage() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs text-neutral-500">Binding / Finish</label>
+              <label className="mb-1 block text-xs text-neutral-500">Student Name (optional)</label>
+              <input className="sc-input" placeholder="e.g., Tanya" value={studentName} onChange={(e) => setStudentName(e.target.value)} />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs text-neutral-500">Subject (optional)</label>
+              <input className="sc-input" placeholder="e.g., Organic Chemistry" value={subjectName} onChange={(e) => setSubjectName(e.target.value)} />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs text-neutral-500">Binding / Product</label>
               <select className="sc-input" value={binding} onChange={(e) => setBinding(e.target.value as PrintBinding)}>
-                <option value="loose">Loose Sheets (₹0)</option>
+                <option value="loose">Loose Printed Sheets (₹0)</option>
                 <option value="staple">Corner Staple (₹15/copy)</option>
-                <option value="wire-spiral">Wire Spiral Binding (₹45/copy)</option>
-                <option value="soft-cover">Soft Cover Book (₹85/copy)</option>
+                <option value="wire-spiral">Spiral / Wiro-Bound Notebook (₹45/copy)</option>
+                <option value="soft-cover">Custom Subject Notebook w/ Cover (₹85/copy)</option>
               </select>
             </div>
           </div>
@@ -261,7 +276,7 @@ export default function PrintStudioPage() {
               type="button"
               onClick={() =>
                 requireConsentAndRun(() => {
-                  window.open(buildWhatsAppShareUrl(summaryText), '_blank', 'noopener,noreferrer');
+                  window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
                 })
               }
               className="sc-btn-secondary w-full"

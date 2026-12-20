@@ -1,11 +1,13 @@
 import { PDFDocument, StandardFonts, degrees, rgb } from 'pdf-lib';
 
-export type PaperSizeId = 'a4' | 'letter' | 'legal' | 'custom';
+export type PaperSizeId = 'a4' | 'a3' | 'letter' | 'legal' | 'custom';
 export type OrientationMode = 'portrait' | 'landscape';
-export type NUpOption = 1 | 2 | 4 | 6 | 8 | 10 | 12 | 16;
+export type ArrangementMode = 'grid' | 'horizontal' | 'vertical';
+export type NUpOption = 1 | 2 | 3 | 4 | 6 | 8 | 9 | 10 | 12 | 16;
 
 export const PAPER_SIZES_MM: Record<Exclude<PaperSizeId, 'custom'>, { width: number; height: number }> = {
   a4: { width: 210, height: 297 },
+  a3: { width: 297, height: 420 },
   letter: { width: 215.9, height: 279.4 },
   legal: { width: 215.9, height: 355.6 },
 };
@@ -37,7 +39,8 @@ export function resolvePaperPoints(
 export function resolveGridForNUp(
   nUp: NUpOption | number,
   orientation: OrientationMode,
-  customGrid?: { rows: number; cols: number }
+  customGrid?: { rows: number; cols: number },
+  arrangement: ArrangementMode = 'grid'
 ): { rows: number; cols: number } {
   if (customGrid && customGrid.rows >= 1 && customGrid.cols >= 1) {
     return {
@@ -45,22 +48,30 @@ export function resolveGridForNUp(
       cols: Math.min(8, Math.floor(customGrid.cols)),
     };
   }
+  const safe = Math.max(1, Math.floor(nUp));
+  if (arrangement === 'horizontal') {
+    return { rows: 1, cols: Math.min(16, safe) };
+  }
+  if (arrangement === 'vertical') {
+    return { rows: Math.min(16, safe), cols: 1 };
+  }
   const map: Record<number, { portrait: [number, number]; landscape: [number, number] }> = {
     1: { portrait: [1, 1], landscape: [1, 1] },
     2: { portrait: [2, 1], landscape: [1, 2] },
+    3: { portrait: [3, 1], landscape: [1, 3] },
     4: { portrait: [2, 2], landscape: [2, 2] },
     6: { portrait: [3, 2], landscape: [2, 3] },
     8: { portrait: [4, 2], landscape: [2, 4] },
+    9: { portrait: [3, 3], landscape: [3, 3] },
     10: { portrait: [5, 2], landscape: [2, 5] },
     12: { portrait: [4, 3], landscape: [3, 4] },
     16: { portrait: [4, 4], landscape: [4, 4] },
   };
-  const entry = map[nUp];
+  const entry = map[safe];
   if (entry) {
     const [rows, cols] = entry[orientation];
     return { rows, cols };
   }
-  const safe = Math.max(1, Math.floor(nUp));
   const cols = Math.ceil(Math.sqrt(safe));
   const rows = Math.ceil(safe / cols);
   return { rows, cols };
@@ -68,6 +79,7 @@ export function resolveGridForNUp(
 
 export interface FlowLayoutConfig {
   nUp: NUpOption;
+  arrangement?: ArrangementMode;
   customGrid?: { rows: number; cols: number } | null;
   paperSize: PaperSizeId;
   customPaperMm?: { width: number; height: number };
@@ -77,10 +89,12 @@ export interface FlowLayoutConfig {
   cellGapMm: number;
   drawBorder: boolean;
   showPageNumbers: boolean;
+  headerStamp?: string; // Optional student name / subject label
 }
 
 export const DEFAULT_FLOW_LAYOUT: FlowLayoutConfig = {
   nUp: 4,
+  arrangement: 'grid',
   customGrid: null,
   paperSize: 'a4',
   orientation: 'landscape',
@@ -111,13 +125,21 @@ export async function imposeVectorPagesNUp(
   }
 
   const outDoc = await PDFDocument.create();
-  const font = layout.showPageNumbers ? await outDoc.embedFont(StandardFonts.Helvetica) : null;
+  const font =
+    layout.showPageNumbers || layout.headerStamp
+      ? await outDoc.embedFont(StandardFonts.Helvetica)
+      : null;
   const { width: sheetW, height: sheetH } = resolvePaperPoints(
     layout.paperSize,
     layout.orientation,
     layout.customPaperMm
   );
-  const { rows, cols } = resolveGridForNUp(layout.nUp, layout.orientation, layout.customGrid ?? undefined);
+  const { rows, cols } = resolveGridForNUp(
+    layout.nUp,
+    layout.orientation,
+    layout.customGrid ?? undefined,
+    layout.arrangement ?? 'grid'
+  );
   const perSheet = rows * cols;
   const sheetCount = Math.ceil(specs.length / perSheet);
 
@@ -226,6 +248,18 @@ export async function imposeVectorPagesNUp(
         color: rgb(0.35, 0.4, 0.48),
       });
     }
+    if (layout.headerStamp?.trim() && font) {
+      const stamp = layout.headerStamp.replace(/[^\x20-\x7E]/g, ' ').trim().slice(0, 80);
+      if (stamp) {
+        sheet.drawText(stamp, {
+          x: leftPad,
+          y: sheetH - mmToPt(Math.max(4, layout.marginMm.top * 0.55)),
+          size: 8,
+          font,
+          color: rgb(0.35, 0.35, 0.35),
+        });
+      }
+    }
   }
 
   return { bytes: await outDoc.save({ useObjectStreams: true }), sheetCount };
@@ -248,13 +282,21 @@ export async function imposeRasterImagesNUp(
   }
 
   const outDoc = await PDFDocument.create();
-  const font = layout.showPageNumbers ? await outDoc.embedFont(StandardFonts.Helvetica) : null;
+  const font =
+    layout.showPageNumbers || layout.headerStamp
+      ? await outDoc.embedFont(StandardFonts.Helvetica)
+      : null;
   const { width: sheetW, height: sheetH } = resolvePaperPoints(
     layout.paperSize,
     layout.orientation,
     layout.customPaperMm
   );
-  const { rows, cols } = resolveGridForNUp(layout.nUp, layout.orientation, layout.customGrid ?? undefined);
+  const { rows, cols } = resolveGridForNUp(
+    layout.nUp,
+    layout.orientation,
+    layout.customGrid ?? undefined,
+    layout.arrangement ?? 'grid'
+  );
   const perSheet = rows * cols;
   const sheetCount = Math.ceil(images.length / perSheet);
 
@@ -321,6 +363,18 @@ export async function imposeRasterImagesNUp(
         font,
         color: rgb(0.35, 0.4, 0.48),
       });
+    }
+    if (layout.headerStamp?.trim() && font) {
+      const stamp = layout.headerStamp.replace(/[^\x20-\x7E]/g, ' ').trim().slice(0, 80);
+      if (stamp) {
+        sheet.drawText(stamp, {
+          x: leftPad,
+          y: sheetH - mmToPt(Math.max(4, layout.marginMm.top * 0.55)),
+          size: 8,
+          font,
+          color: rgb(0.35, 0.35, 0.35),
+        });
+      }
     }
   }
 

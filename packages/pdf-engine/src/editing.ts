@@ -165,3 +165,67 @@ export async function insertBlankPages(
 
   return out.save({ useObjectStreams: true });
 }
+
+export interface NotebookCoverInput {
+  title: string;
+  subject: string;
+  studentName: string;
+  institution?: string;
+  course?: string;
+  semester?: string;
+  style?: 'minimal' | 'bordered' | 'dark';
+}
+
+/**
+ * Generates a crisp printable A4 notebook cover PDF locally via pdf-lib.
+ */
+export async function generateNotebookCoverPdf(
+  input: NotebookCoverInput
+): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  const page = doc.addPage([595.28, 841.89]); // A4 portrait
+  const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const reg = await doc.embedFont(StandardFonts.Helvetica);
+
+  const safe = (s?: string) => (s ?? '').replace(/[^\x20-\x7E]/g, ' ').trim();
+  const isDark = input.style === 'dark';
+  const bg = isDark ? rgb(0.06, 0.06, 0.06) : rgb(1, 1, 1);
+  const fg = isDark ? rgb(0.98, 0.98, 0.98) : rgb(0.05, 0.05, 0.05);
+  const muted = isDark ? rgb(0.7, 0.7, 0.7) : rgb(0.38, 0.38, 0.38);
+
+  page.drawRectangle({ x: 0, y: 0, width: 595.28, height: 841.89, color: bg });
+
+  if (input.style === 'bordered' || isDark) {
+    page.drawRectangle({
+      x: 34,
+      y: 34,
+      width: 595.28 - 68,
+      height: 841.89 - 68,
+      borderColor: fg,
+      borderWidth: 2,
+    });
+  }
+
+  const inst = safe(input.institution) || 'STUDYCRAFT NOTEBOOK';
+  page.drawText(inst.toUpperCase(), { x: 60, y: 745, size: 11, font: bold, color: muted });
+
+  page.drawLine({ start: { x: 60, y: 725 }, end: { x: 535, y: 725 }, thickness: 1, color: fg });
+
+  const subject = safe(input.subject) || 'SUBJECT';
+  page.drawText(subject.toUpperCase(), { x: 60, y: 640, size: 14, font: bold, color: muted });
+
+  const title = (safe(input.title) || 'Study Notes').slice(0, 60);
+  page.drawText(title, { x: 60, y: 585, size: 32, font: bold, color: fg });
+
+  const courseLine = [safe(input.course), safe(input.semester)].filter(Boolean).join('  ·  ');
+  if (courseLine) {
+    page.drawText(courseLine, { x: 60, y: 540, size: 13, font: reg, color: muted });
+  }
+
+  page.drawLine({ start: { x: 60, y: 170 }, end: { x: 535, y: 170 }, thickness: 1, color: muted });
+  page.drawText('PREPARED BY', { x: 60, y: 140, size: 9, font: bold, color: muted });
+  page.drawText(safe(input.studentName) || 'Student', { x: 60, y: 112, size: 18, font: bold, color: fg });
+  page.drawText('Created locally with STUDYCRAFT', { x: 60, y: 66, size: 9, font: reg, color: muted });
+
+  return doc.save({ useObjectStreams: true });
+}

@@ -13,10 +13,12 @@ import {
   cropPdfPages,
   detectBlankPageFromRgba,
   detectDarkSlideFromRgba,
+  generateNotebookCoverPdf,
   imposeVectorPagesNUp,
   insertBlankPages,
   inspectPdf,
   resolveGridForNUp,
+  resolvePaperPoints,
   validatePinCode,
   type NUpOption,
 } from '@studycraft/pdf-engine';
@@ -80,21 +82,34 @@ describe('flow studio pixel filters & slide detection', () => {
 });
 
 describe('flow N-up imposition & vector editing', () => {
-  it('supports 1, 2, 4, 6, 8, 10, 12, 16 pages per sheet and custom grids', async () => {
+  it('supports 1, 2, 3, 4, 6, 8, 9, 10, 12, 16 pages per sheet, A3, arrangements, and covers', async () => {
     const pdf = await makeMultiPagePdf(16);
-    const options: NUpOption[] = [1, 2, 4, 6, 8, 10, 12, 16];
+    const options: NUpOption[] = [1, 2, 3, 4, 6, 8, 9, 10, 12, 16];
 
     for (const nUp of options) {
       const g = resolveGridForNUp(nUp, 'landscape');
-      expect(g.rows * g.cols).toBe(nUp);
+      expect(g.rows * g.cols).toBeGreaterThanOrEqual(nUp);
       const res = await imposeVectorPagesNUp(
         [pdf],
         Array.from({ length: 16 }, (_, i) => ({ pdfBytes: pdf, pageIndex: i })),
-        { ...DEFAULT_FLOW_LAYOUT, nUp, orientation: 'landscape' }
+        { ...DEFAULT_FLOW_LAYOUT, nUp, orientation: 'landscape', paperSize: nUp === 9 ? 'a3' : 'a4', headerStamp: 'Aniket · Physics' }
       );
-      expect(res.sheetCount).toBe(Math.ceil(16 / nUp));
+      expect(res.sheetCount).toBe(Math.ceil(16 / (g.rows * g.cols)));
       expect((await inspectPdf(res.bytes)).pageCount).toBe(res.sheetCount);
     }
+
+    expect(resolveGridForNUp(3, 'landscape', undefined, 'horizontal')).toEqual({ rows: 1, cols: 3 });
+    expect(resolveGridForNUp(3, 'portrait', undefined, 'vertical')).toEqual({ rows: 3, cols: 1 });
+    expect(resolvePaperPoints('a3', 'portrait').width).toBeGreaterThan(resolvePaperPoints('a4', 'portrait').width);
+
+    const cover = await generateNotebookCoverPdf({
+      title: 'Thermodynamics',
+      subject: 'Physics',
+      studentName: 'Tanya',
+      institution: 'Example College',
+      style: 'bordered',
+    });
+    expect((await inspectPdf(cover)).pageCount).toBe(1);
 
     const custom = resolveGridForNUp(4, 'portrait', { rows: 3, cols: 3 });
     expect(custom).toEqual({ rows: 3, cols: 3 });

@@ -3,22 +3,26 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowLeftRight,
   CheckSquare,
+  Copy,
   Download,
   Eye,
   FlipHorizontal2,
   Grid2x2,
   Layers,
   Loader2,
+  Redo2,
   RotateCw,
   ShieldCheck,
   SlidersHorizontal,
   Square,
   Trash2,
+  Undo2,
   Upload,
   XCircle,
 } from 'lucide-react';
-import { createId, formatBytes } from '@studycraft/shared';
+import { createId, formatBytes, sanitizeFileName } from '@studycraft/shared';
 import { hasPdfMagicBytes, validatePdfFile } from '@studycraft/validation';
 import {
   DEFAULT_FLOW_FILTERS,
@@ -27,7 +31,9 @@ import {
   hasActiveFilters,
   imposeRasterImagesNUp,
   imposeVectorPagesNUp,
+  inspectPdf,
   resolveGridForNUp,
+  type ArrangementMode,
   type FlowFilterSettings,
   type FlowLayoutConfig,
   type NUpOption,
@@ -63,24 +69,28 @@ interface FlowPageItem {
   thumbUrl?: string;
 }
 
-const N_UP_CHOICES: NUpOption[] = [1, 2, 4, 6, 8, 10, 12, 16];
+const N_UP_CHOICES: NUpOption[] = [1, 2, 3, 4, 6, 8, 9, 12, 16];
 
 export default function FlowStudioPage() {
-  const { toast } = useStudyCraft();
+  const { toast, preferences } = useStudyCraft();
   const [sources, setSources] = useState<SourceDoc[]>([]);
   const [pages, setPages] = useState<FlowPageItem[]>([]);
+  const [undoStack, setUndoStack] = useState<FlowPageItem[][]>([]);
+  const [redoStack, setRedoStack] = useState<FlowPageItem[][]>([]);
   const [activePageId, setActivePageId] = useState<string | null>(null);
   const [dragIdx, setDragIdx] = useState<number | null>(null);
   const [dragOver, setDragOver] = useState(false);
 
   const [filters, setFilters] = useState<FlowFilterSettings>({ ...DEFAULT_FLOW_FILTERS });
+  const [filterScope, setFilterScope] = useState<'all' | 'selected' | 'current'>('all');
   const [layout, setLayout] = useState<FlowLayoutConfig>({ ...DEFAULT_FLOW_LAYOUT });
+  const [includeStudentStamp, setIncludeStudentStamp] = useState(false);
   const [useCustomGrid, setUseCustomGrid] = useState(false);
   const [customRows, setCustomRows] = useState(2);
   const [customCols, setCustomCols] = useState(3);
   const [customW, setCustomW] = useState(210);
   const [customH, setCustomH] = useState(297);
-  const [dpiScale, setDpiScale] = useState<number>(1.5); // 1.0=72, 1.5=108, 2.0=144 DPI
+  const [dpiScale, setDpiScale] = useState<number>(1.5); // 1.25=Standard, 1.5=High, 2.0=Print
 
   const [panel, setPanel] = useState<'pages' | 'filters' | 'layout'>('pages');
   const [previewMode, setPreviewMode] = useState<'side-by-side' | 'after' | 'before' | 'sheet'>('side-by-side');
@@ -97,13 +107,21 @@ export default function FlowStudioPage() {
   const activeItem = pages.find((p) => p.id === activePageId) ?? pages[0] ?? null;
   const selectedPages = useMemo(() => pages.filter((p) => p.selected), [pages]);
 
+  const studentStampText = useMemo(() => {
+    if (!includeStudentStamp) return undefined;
+    return [preferences.displayName, preferences.defaultSubject, preferences.course]
+      .filter(Boolean)
+      .join(' · ');
+  }, [includeStudentStamp, preferences]);
+
   const effectiveLayout = useMemo<FlowLayoutConfig>(
     () => ({
       ...layout,
       customGrid: useCustomGrid ? { rows: customRows, cols: customCols } : null,
       customPaperMm: layout.paperSize === 'custom' ? { width: customW, height: customH } : undefined,
+      headerStamp: studentStampText,
     }),
-    [layout, useCustomGrid, customRows, customCols, customW, customH]
+    [layout, useCustomGrid, customRows, customCols, customW, customH, studentStampText]
   );
 
   const grid = useMemo(
@@ -111,7 +129,8 @@ export default function FlowStudioPage() {
       resolveGridForNUp(
         effectiveLayout.nUp,
         effectiveLayout.orientation,
-        effectiveLayout.customGrid ?? undefined
+        effectiveLayout.customGrid ?? undefined,
+        effectiveLayout.arrangement ?? 'grid'
       ),
     [effectiveLayout]
   );
@@ -257,19 +276,48 @@ export default function FlowStudioPage() {
     setPages((prev) => prev.map((p) => ({ ...p, selected: !p.selected })));
   };
 
+  const commitPages = (updater: (prev: FlowPageItem[]) => FlowPageItem[]) => {
+    setPages((prev) => {
+      const next = updater(prev);
+      setUndoStack((u) => [...u.slice(-14), prev]);
+      setRedoStack([]);
+      return next;
+    });
+  };
+
+  const handleUndo = () => {
+    setUndoStack((u) => {
+      if (u.length === 0) return u;
+      const previous = u[u.length - 1];
+      setRedoStack((r) => [...r, pages]);
+      setPages(previous);
+      return u.slice(0, -1);
+    });
+  };
+
+  const handleRedo = () => {
+    setRedoStack((r) => {
+      if (r.length === 0) return r;
+      const next = r[r.length - 1];
+      setUndoStack((u) => [...u, pages]);
+      setPages(next);
+      return r.slice(0, -1);
+    });
+  };
+
   const handleRemoveSelected = () => {
     const keep = pages.filter((p) => !p.selected);
     if (keep.length === 0) {
       toast('Keep at least one page in the workspace.', 'error');
       return;
     }
-    setPages(keep);
+    commitPages(() => keep);
     if (!keep.some((p) => p.id === activePageId)) setActivePageId(keep[0].id);
     toast('Removed selected pages from workspace (original PDF untouched).', 'info');
   };
 
   const handleRotateSelected = (delta: number) => {
-    setPages((prev) =>
+    commitPages((prev) =>
       prev.map((p) =>
         p.selected
           ? { ...p, rotation: (p.rotation + delta + 360) % 360, thumbUrl: undefined }
@@ -278,9 +326,29 @@ export default function FlowStudioPage() {
     );
   };
 
+  const handleDuplicateSelected = () => {
+    if (selectedPages.length === 0) return;
+    commitPages((prev) => {
+      const next: FlowPageItem[] = [];
+      for (const p of prev) {
+        next.push(p);
+        if (p.selected) {
+          next.push({ ...p, id: createId('fp'), selected: false });
+        }
+      }
+      return next;
+    });
+    toast(`Duplicated ${selectedPages.length} page(s)`, 'success');
+  };
+
+  const handleReverseOrder = () => {
+    commitPages((prev) => [...prev].reverse());
+    toast('Reversed page order', 'info');
+  };
+
   const handleDropReorder = (targetIdx: number) => {
     if (dragIdx === null || dragIdx === targetIdx) return;
-    setPages((prev) => {
+    commitPages((prev) => {
       const next = [...prev];
       const [moved] = next.splice(dragIdx, 1);
       next.splice(targetIdx, 0, moved);
@@ -308,6 +376,10 @@ export default function FlowStudioPage() {
     setProcessing(true);
 
     try {
+      const outName = sanitizeFileName(
+        `${preferences.displayName && preferences.displayName !== 'Student' ? `${preferences.displayName}-` : ''}studycraft-flow-${effectiveLayout.nUp}up.pdf`
+      );
+
       if (!filtersActive) {
         setProgress({ current: 1, total: 2, stage: 'Composing vector-preserving PDF...' });
         const result = await imposeVectorPagesNUp(
@@ -319,8 +391,9 @@ export default function FlowStudioPage() {
           })),
           effectiveLayout
         );
-        downloadBytes(result.bytes, `studycraft-flow-${effectiveLayout.nUp}up.pdf`, 'application/pdf');
-        toast(`Exported ${result.sheetCount} vector sheet(s) locally!`, 'success');
+        const verify = await inspectPdf(result.bytes);
+        downloadBytes(result.bytes, outName, 'application/pdf');
+        toast(`Verified & exported ${verify.pageCount} vector sheet(s) locally!`, 'success');
       } else {
         const renderedImages: Array<{ bytes: Uint8Array; mimeType: 'image/jpeg' }> = [];
         for (let i = 0; i < targets.length; i++) {
@@ -330,25 +403,31 @@ export default function FlowStudioPage() {
           }
           const item = targets[i];
           const src = sources.find((s) => s.id === item.sourceId)!;
+          const applyHere =
+            filterScope === 'all' ||
+            (filterScope === 'selected' && item.selected) ||
+            (filterScope === 'current' && item.id === activeItem?.id);
+
           setProgress({
             current: i + 1,
             total: targets.length,
-            stage: `Filtering page ${i + 1} of ${targets.length} (local raster pipeline)...`,
+            stage: `Processing page ${i + 1} of ${targets.length}...`,
           });
           const res = await renderPdfPageToCanvas(src.proxy, item.pageIndex + 1, {
             scale: dpiScale,
             rotationDelta: item.rotation,
-            filters,
+            filters: applyHere ? filters : undefined,
           });
-          const jpgBytes = await canvasToBytes(res.canvas, 'image/jpeg', 0.88);
+          const jpgBytes = await canvasToBytes(res.canvas, 'image/jpeg', dpiScale >= 2 ? 0.94 : 0.88);
           releaseCanvas(res.canvas);
           renderedImages.push({ bytes: jpgBytes, mimeType: 'image/jpeg' });
         }
 
-        setProgress({ current: targets.length, total: targets.length, stage: 'Packing sheets...' });
+        setProgress({ current: targets.length, total: targets.length, stage: 'Packing & verifying sheets...' });
         const result = await imposeRasterImagesNUp(renderedImages, effectiveLayout);
-        downloadBytes(result.bytes, `studycraft-flow-filtered-${effectiveLayout.nUp}up.pdf`, 'application/pdf');
-        toast(`Exported ${result.sheetCount} filtered sheet(s) locally!`, 'success');
+        const verify = await inspectPdf(result.bytes);
+        downloadBytes(result.bytes, outName, 'application/pdf');
+        toast(`Verified & exported ${verify.pageCount} sheet(s) locally!`, 'success');
       }
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Export failed.', 'error');
@@ -501,6 +580,18 @@ export default function FlowStudioPage() {
                   <button type="button" onClick={() => handleRotateSelected(90)} className="sc-btn-secondary py-1 px-2 text-xs">
                     <RotateCw className="h-3.5 w-3.5" /> +90°
                   </button>
+                  <button type="button" onClick={handleDuplicateSelected} className="sc-btn-secondary py-1 px-2 text-xs">
+                    <Copy className="h-3.5 w-3.5" /> Duplicate
+                  </button>
+                  <button type="button" onClick={handleReverseOrder} className="sc-btn-secondary py-1 px-2 text-xs">
+                    <ArrowLeftRight className="h-3.5 w-3.5" /> Reverse
+                  </button>
+                  <button type="button" disabled={undoStack.length === 0} onClick={handleUndo} className="sc-btn-secondary py-1 px-2 text-xs">
+                    <Undo2 className="h-3.5 w-3.5" />
+                  </button>
+                  <button type="button" disabled={redoStack.length === 0} onClick={handleRedo} className="sc-btn-secondary py-1 px-2 text-xs">
+                    <Redo2 className="h-3.5 w-3.5" />
+                  </button>
                   <button type="button" onClick={handleRemoveSelected} className="sc-btn-secondary py-1 px-2 text-xs text-neutral-700">
                     <Trash2 className="h-3.5 w-3.5" /> Remove
                   </button>
@@ -560,6 +651,7 @@ export default function FlowStudioPage() {
                 {[
                   { key: 'brightness', label: 'Brightness', min: -100, max: 100 },
                   { key: 'contrast', label: 'Contrast', min: -100, max: 100 },
+                  { key: 'exposure', label: 'Exposure', min: -100, max: 100 },
                   { key: 'sharpness', label: 'Sharpness', min: 0, max: 100 },
                   { key: 'backgroundClear', label: 'Background Clear', min: 0, max: 100 },
                   { key: 'bwThreshold', label: 'B&W Threshold', min: 40, max: 230 },
@@ -582,18 +674,39 @@ export default function FlowStudioPage() {
                   </div>
                 ))}
 
-                <div>
-                  <label className="mb-1 block font-medium">Filtered Export Quality</label>
-                  <select
-                    className="sc-input py-1.5 text-xs"
-                    value={dpiScale}
-                    onChange={(e) => setDpiScale(Number(e.target.value))}
-                  >
-                    <option value={1.25}>Fast (90 DPI)</option>
-                    <option value={1.5}>Balanced (108 DPI)</option>
-                    <option value={2.0}>High Print Quality (144 DPI)</option>
-                  </select>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="mb-1 block font-medium">Apply Filter To</label>
+                    <select
+                      className="sc-input py-1.5 text-xs"
+                      value={filterScope}
+                      onChange={(e) => setFilterScope(e.target.value as 'all' | 'selected' | 'current')}
+                    >
+                      <option value="all">All Pages</option>
+                      <option value="selected">Selected Pages</option>
+                      <option value="current">Current Page Only</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block font-medium">Export Quality</label>
+                    <select
+                      className="sc-input py-1.5 text-xs"
+                      value={dpiScale}
+                      onChange={(e) => setDpiScale(Number(e.target.value))}
+                    >
+                      <option value={1.25}>Standard</option>
+                      <option value={1.5}>High</option>
+                      <option value={2.0}>Print Quality</option>
+                    </select>
+                  </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setFilters({ ...DEFAULT_FLOW_FILTERS })}
+                  className="sc-btn-secondary w-full py-1.5 text-xs"
+                >
+                  Reset Filters to Original
+                </button>
               </div>
             )}
 
@@ -633,6 +746,7 @@ export default function FlowStudioPage() {
                 <div className="grid grid-cols-2 gap-2">
                   <select className="sc-input py-1.5" value={layout.paperSize} onChange={(e) => setLayout((l) => ({ ...l, paperSize: e.target.value as PaperSizeId }))}>
                     <option value="a4">A4</option>
+                    <option value="a3">A3</option>
                     <option value="letter">Letter</option>
                     <option value="legal">Legal</option>
                     <option value="custom">Custom (mm)</option>
@@ -640,6 +754,18 @@ export default function FlowStudioPage() {
                   <select className="sc-input py-1.5" value={layout.orientation} onChange={(e) => setLayout((l) => ({ ...l, orientation: e.target.value as OrientationMode }))}>
                     <option value="landscape">Landscape</option>
                     <option value="portrait">Portrait</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block font-medium">Arrangement</label>
+                  <select
+                    className="sc-input py-1.5"
+                    value={layout.arrangement ?? 'grid'}
+                    onChange={(e) => setLayout((l) => ({ ...l, arrangement: e.target.value as ArrangementMode }))}
+                  >
+                    <option value="grid">Grid</option>
+                    <option value="horizontal">Horizontal Row</option>
+                    <option value="vertical">Vertical Stack</option>
                   </select>
                 </div>
 
@@ -686,6 +812,10 @@ export default function FlowStudioPage() {
                   <label className="flex items-center gap-1.5">
                     <input type="checkbox" checked={layout.showPageNumbers} onChange={(e) => setLayout((l) => ({ ...l, showPageNumbers: e.target.checked }))} />
                     Sheet Numbers
+                  </label>
+                  <label className="flex items-center gap-1.5">
+                    <input type="checkbox" checked={includeStudentStamp} onChange={(e) => setIncludeStudentStamp(e.target.checked)} />
+                    Add My Name / Subject
                   </label>
                 </div>
               </div>

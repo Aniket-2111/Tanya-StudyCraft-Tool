@@ -212,6 +212,10 @@ export interface StudySession {
 
 export interface UserPreferences {
   displayName: string;
+  institution?: string;
+  course?: string;
+  defaultSubject?: string;
+  profileSetupDone?: boolean;
   language: LanguageCode;
   theme: ThemeMode;
   dailyTargetMinutes: number;
