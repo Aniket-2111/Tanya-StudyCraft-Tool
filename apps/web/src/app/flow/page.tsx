@@ -5,7 +5,6 @@ import {
   AlertTriangle,
   ArrowLeftRight,
   CheckSquare,
-  Copy,
   Download,
   Eye,
   FlipHorizontal2,
@@ -32,6 +31,7 @@ import {
   imposeRasterImagesNUp,
   imposeVectorPagesNUp,
   inspectPdf,
+  parsePageRange,
   resolveGridForNUp,
   type ArrangementMode,
   type FlowFilterSettings,
@@ -78,6 +78,8 @@ export default function FlowStudioPage() {
   const [undoStack, setUndoStack] = useState<FlowPageItem[][]>([]);
   const [redoStack, setRedoStack] = useState<FlowPageItem[][]>([]);
   const [activePageId, setActivePageId] = useState<string | null>(null);
+  const [rangeInput, setRangeInput] = useState('');
+  const [lastClickedIdx, setLastClickedIdx] = useState<number | null>(null);
   const [dragIdx, setDragIdx] = useState<number | null>(null);
   const [dragOver, setDragOver] = useState(false);
 
@@ -276,6 +278,50 @@ export default function FlowStudioPage() {
     setPages((prev) => prev.map((p) => ({ ...p, selected: !p.selected })));
   };
 
+  const handleSelectParity = (parity: 'odd' | 'even') => {
+    setPages((prev) =>
+      prev.map((p, idx) => ({
+        ...p,
+        selected: parity === 'odd' ? (idx + 1) % 2 === 1 : (idx + 1) % 2 === 0,
+      }))
+    );
+  };
+
+  const handleSelectRange = () => {
+    if (!rangeInput.trim()) {
+      toast('Enter slide numbers or ranges like 1-5, 10, 20-35.', 'error');
+      return;
+    }
+    try {
+      const indices = new Set(parsePageRange(rangeInput, pages.length));
+      setPages((prev) => prev.map((p, idx) => ({ ...p, selected: indices.has(idx) })));
+      toast(`Selected ${indices.size} slide(s).`, 'success');
+    } catch (err) {
+      toast(err instanceof Error ? err.message : 'Invalid range.', 'error');
+    }
+  };
+
+  const handleRemoveRange = () => {
+    if (!rangeInput.trim()) {
+      toast('Enter slide numbers or ranges to remove (e.g., 1-5, 12).', 'error');
+      return;
+    }
+    try {
+      const toRemove = new Set(parsePageRange(rangeInput, pages.length));
+      const keep = pages.filter((_, idx) => !toRemove.has(idx));
+      if (keep.length === 0) {
+        toast('Keep at least one slide in the workspace.', 'error');
+        return;
+      }
+      commitPages(() => keep);
+      setRangeInput('');
+      if (!keep.some((p) => p.id === activePageId)) setActivePageId(keep[0].id);
+      toast(`Removed ${toRemove.size} slide(s). Use Undo to restore.`, 'info');
+    } catch (err) {
+      toast(err instanceof Error ? err.message : 'Invalid range.', 'error');
+    }
+  };
+
   const commitPages = (updater: (prev: FlowPageItem[]) => FlowPageItem[]) => {
     setPages((prev) => {
       const next = updater(prev);
@@ -306,14 +352,20 @@ export default function FlowStudioPage() {
   };
 
   const handleRemoveSelected = () => {
-    const keep = pages.filter((p) => !p.selected);
-    if (keep.length === 0) {
-      toast('Keep at least one page in the workspace.', 'error');
+    if (selectedPages.length === 0) {
+      toast('Select one or more slides to remove first.', 'info');
       return;
     }
+    const keep = pages.filter((p) => !p.selected);
+    if (keep.length === 0) {
+      toast('Keep at least one slide in the workspace.', 'error');
+      return;
+    }
+    const removedCount = pages.length - keep.length;
     commitPages(() => keep);
+    setLastClickedIdx(null);
     if (!keep.some((p) => p.id === activePageId)) setActivePageId(keep[0].id);
-    toast('Removed selected pages from workspace (original PDF untouched).', 'info');
+    toast(`Removed ${removedCount} slide(s) (original PDF untouched).`, 'info');
   };
 
   const handleRotateSelected = (delta: number) => {
@@ -324,21 +376,6 @@ export default function FlowStudioPage() {
           : p
       )
     );
-  };
-
-  const handleDuplicateSelected = () => {
-    if (selectedPages.length === 0) return;
-    commitPages((prev) => {
-      const next: FlowPageItem[] = [];
-      for (const p of prev) {
-        next.push(p);
-        if (p.selected) {
-          next.push({ ...p, id: createId('fp'), selected: false });
-        }
-      }
-      return next;
-    });
-    toast(`Duplicated ${selectedPages.length} page(s)`, 'success');
   };
 
   const handleReverseOrder = () => {
@@ -567,38 +604,78 @@ export default function FlowStudioPage() {
 
             {panel === 'pages' && (
               <div className="space-y-3">
-                <div className="flex flex-wrap gap-1.5">
-                  <button type="button" onClick={() => handleSelectAll(true)} className="sc-btn-secondary py-1 px-2 text-xs">
-                    <CheckSquare className="h-3.5 w-3.5" /> All
+                {/* Selection row */}
+                <div>
+                  <p className="mb-1.5 text-[11px] font-semibold text-neutral-500">Quick Selection</p>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    <button type="button" onClick={() => handleSelectAll(true)} className="sc-btn-secondary px-2 py-1.5 text-xs">
+                      <CheckSquare className="h-3.5 w-3.5" /> All
+                    </button>
+                    <button type="button" onClick={() => handleSelectAll(false)} className="sc-btn-secondary px-2 py-1.5 text-xs">
+                      <Square className="h-3.5 w-3.5" /> None
+                    </button>
+                    <button type="button" onClick={handleInvertSelection} className="sc-btn-secondary px-2 py-1.5 text-xs">
+                      <FlipHorizontal2 className="h-3.5 w-3.5" /> Invert
+                    </button>
+                    <button type="button" onClick={() => handleSelectParity('odd')} className="sc-btn-secondary px-2 py-1.5 text-xs">
+                      Odd
+                    </button>
+                    <button type="button" onClick={() => handleSelectParity('even')} className="sc-btn-secondary px-2 py-1.5 text-xs">
+                      Even
+                    </button>
+                    <button type="button" onClick={() => handleRotateSelected(90)} className="sc-btn-secondary px-2 py-1.5 text-xs">
+                      <RotateCw className="h-3.5 w-3.5" /> +90°
+                    </button>
+                  </div>
+                </div>
+
+                {/* Multi-select / Multi-remove by range */}
+                <div className="space-y-1.5 rounded-lg border border-neutral-200 p-2.5 dark:border-neutral-800">
+                  <label className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400">
+                    Multi-Select or Remove Slides by Range
+                  </label>
+                  <input
+                    className="sc-input py-1.5 text-xs"
+                    placeholder="e.g. 1-5, 10, 20-35"
+                    value={rangeInput}
+                    onChange={(e) => setRangeInput(e.target.value)}
+                  />
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button type="button" onClick={handleSelectRange} className="sc-btn-secondary py-1.5 text-xs">
+                      Select Range
+                    </button>
+                    <button type="button" onClick={handleRemoveRange} className="sc-btn-danger py-1.5 text-xs">
+                      <Trash2 className="h-3.5 w-3.5" /> Remove Range
+                    </button>
+                  </div>
+                </div>
+
+                {/* Primary bulk actions */}
+                <div className="grid grid-cols-2 gap-1.5">
+                  <button
+                    type="button"
+                    disabled={selectedPages.length === 0}
+                    onClick={handleRemoveSelected}
+                    className="sc-btn-danger col-span-2 py-2 text-xs"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Remove Selected ({selectedPages.length})
                   </button>
-                  <button type="button" onClick={() => handleSelectAll(false)} className="sc-btn-secondary py-1 px-2 text-xs">
-                    <Square className="h-3.5 w-3.5" /> None
-                  </button>
-                  <button type="button" onClick={handleInvertSelection} className="sc-btn-secondary py-1 px-2 text-xs">
-                    <FlipHorizontal2 className="h-3.5 w-3.5" /> Invert
-                  </button>
-                  <button type="button" onClick={() => handleRotateSelected(90)} className="sc-btn-secondary py-1 px-2 text-xs">
-                    <RotateCw className="h-3.5 w-3.5" /> +90°
-                  </button>
-                  <button type="button" onClick={handleDuplicateSelected} className="sc-btn-secondary py-1 px-2 text-xs">
-                    <Copy className="h-3.5 w-3.5" /> Duplicate
-                  </button>
-                  <button type="button" onClick={handleReverseOrder} className="sc-btn-secondary py-1 px-2 text-xs">
+                  <button type="button" onClick={handleReverseOrder} className="sc-btn-secondary py-1.5 text-xs">
                     <ArrowLeftRight className="h-3.5 w-3.5" /> Reverse
                   </button>
-                  <button type="button" disabled={undoStack.length === 0} onClick={handleUndo} className="sc-btn-secondary py-1 px-2 text-xs">
-                    <Undo2 className="h-3.5 w-3.5" />
-                  </button>
-                  <button type="button" disabled={redoStack.length === 0} onClick={handleRedo} className="sc-btn-secondary py-1 px-2 text-xs">
-                    <Redo2 className="h-3.5 w-3.5" />
-                  </button>
-                  <button type="button" onClick={handleRemoveSelected} className="sc-btn-secondary py-1 px-2 text-xs text-neutral-700">
-                    <Trash2 className="h-3.5 w-3.5" /> Remove
-                  </button>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button type="button" title="Undo" disabled={undoStack.length === 0} onClick={handleUndo} className="sc-btn-secondary py-1.5 px-2 text-xs">
+                      <Undo2 className="h-3.5 w-3.5" />
+                    </button>
+                    <button type="button" title="Redo" disabled={redoStack.length === 0} onClick={handleRedo} className="sc-btn-secondary py-1.5 px-2 text-xs">
+                      <Redo2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </div>
 
                 <p className="text-[11px] text-neutral-500">
-                  {selectedPages.length} of {pages.length} selected · Drag thumbnails on the right to reorder.
+                  {selectedPages.length} of {pages.length} selected · Tip: Shift+click checkboxes for multi-select, or drag thumbnails to reorder.
                 </p>
 
                 <div className="space-y-1.5 text-xs">
@@ -937,12 +1014,27 @@ export default function FlowStudioPage() {
                       <input
                         type="checkbox"
                         checked={item.selected}
-                        onClick={(e) => e.stopPropagation()}
-                        onChange={() =>
-                          setPages((prev) =>
-                            prev.map((p) => (p.id === item.id ? { ...p, selected: !p.selected } : p))
-                          )
-                        }
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (e.shiftKey && lastClickedIdx !== null) {
+                            const start = Math.min(lastClickedIdx, idx);
+                            const end = Math.max(lastClickedIdx, idx);
+                            const targetVal = !item.selected;
+                            setPages((prev) =>
+                              prev.map((p, i) =>
+                                i >= start && i <= end ? { ...p, selected: targetVal } : p
+                              )
+                            );
+                          } else {
+                            setPages((prev) =>
+                              prev.map((p) =>
+                                p.id === item.id ? { ...p, selected: !p.selected } : p
+                              )
+                            );
+                          }
+                          setLastClickedIdx(idx);
+                        }}
+                        onChange={() => {}}
                         className="rounded accent-neutral-900"
                       />
                       <span className="font-mono text-neutral-500">#{idx + 1}</span>
