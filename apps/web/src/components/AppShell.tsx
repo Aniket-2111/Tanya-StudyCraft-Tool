@@ -31,6 +31,7 @@ import { SUPPORTED_LANGUAGES, type LanguageCode } from '@studycraft/shared';
 import { useStudyCraft } from './StudyCraftProvider';
 import { ErrorBoundary } from './ErrorBoundary';
 import { StudentProfileModal } from './StudentProfileModal';
+import { BrandLogo } from './BrandLogo';
 
 interface NavEntry {
   href: string;
@@ -121,8 +122,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950 lg:flex">
         <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-4 dark:border-neutral-800">
-          <Link href="/" className="text-sm font-extrabold tracking-widest text-neutral-950 dark:text-white">
-            STUDYCRAFT
+          <Link href="/" className="flex items-center gap-2.5 text-sm font-extrabold tracking-widest text-neutral-950 dark:text-white">
+            <BrandLogo className="h-7 w-7" />
+            <span>STUDYCRAFT</span>
           </Link>
         </div>
         {renderLinks()}
@@ -137,7 +139,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           />
           <aside className="relative z-10 flex h-dvh w-72 max-w-[85vw] flex-col border-r border-neutral-200 bg-white pb-[env(safe-area-inset-bottom)] dark:border-neutral-800 dark:bg-neutral-950">
             <div className="flex items-center justify-between border-b border-neutral-200 px-4 py-3.5 dark:border-neutral-800">
-              <span className="text-sm font-extrabold tracking-widest">STUDYCRAFT</span>
+              <Link href="/" onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5 text-sm font-extrabold tracking-widest">
+                <BrandLogo className="h-7 w-7" />
+                <span>STUDYCRAFT</span>
+              </Link>
               <button
                 type="button"
                 aria-label="Close navigation menu"
@@ -164,7 +169,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             >
               <Menu className="h-4 w-4" />
             </button>
-            <span className="truncate text-xs font-bold tracking-wider lg:hidden">STUDYCRAFT</span>
+            <Link href="/" className="flex min-w-0 items-center gap-2 lg:hidden">
+              <BrandLogo className="h-6 w-6" />
+              <span className="truncate text-xs font-bold tracking-wider">STUDYCRAFT</span>
+            </Link>
             <span className="hidden text-xs text-neutral-500 dark:text-neutral-400 lg:inline">
               {t.privacyBadge}
             </span>
