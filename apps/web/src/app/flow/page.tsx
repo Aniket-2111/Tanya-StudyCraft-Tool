@@ -104,6 +104,8 @@ export default function FlowStudioPage() {
 
   const [processing, setProcessing] = useState(false);
   const [progress, setProgress] = useState({ current: 0, total: 0, stage: '' });
+  const [exportModalOpen, setExportModalOpen] = useState(false);
+  const [exportFileName, setExportFileName] = useState('');
   const cancelRef = useRef(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -407,20 +409,40 @@ export default function FlowStudioPage() {
     setAfterUrl('');
   };
 
-  const handleExport = async () => {
+  const buildDefaultExportName = () => {
+    const base =
+      sources.length === 1
+        ? sources[0].name.replace(/\.pdf$/i, '')
+        : `${preferences.displayName && preferences.displayName !== 'Student' ? `${preferences.displayName}-` : ''}studycraft-flow`;
+    return sanitizeFileName(`${base}-${effectiveLayout.nUp}up`);
+  };
+
+  const openExportDialog = () => {
+    const targets = selectedPages.length > 0 ? selectedPages : pages;
+    if (targets.length === 0) {
+      toast('Upload a PDF first.', 'error');
+      return;
+    }
+    setExportFileName(buildDefaultExportName());
+    setExportModalOpen(true);
+  };
+
+  const handleExport = async (requestedName?: string) => {
     const targets = selectedPages.length > 0 ? selectedPages : pages;
     if (targets.length === 0) {
       toast('Upload a PDF first.', 'error');
       return;
     }
 
+    setExportModalOpen(false);
     cancelRef.current = false;
     setProcessing(true);
 
     try {
-      const outName = sanitizeFileName(
-        `${preferences.displayName && preferences.displayName !== 'Student' ? `${preferences.displayName}-` : ''}studycraft-flow-${effectiveLayout.nUp}up.pdf`
+      const cleanedBase = sanitizeFileName(
+        (requestedName ?? buildDefaultExportName()).replace(/\.pdf$/i, '').trim()
       );
+      const outName = `${cleanedBase || 'studycraft-export'}.pdf`;
 
       if (!filtersActive) {
         setProgress({ current: 1, total: 2, stage: 'Composing vector-preserving PDF...' });
@@ -517,7 +539,7 @@ export default function FlowStudioPage() {
               Clear
             </button>
           )}
-          <button type="button" disabled={processing || pages.length === 0} onClick={handleExport} className="sc-btn-primary">
+          <button type="button" disabled={processing || pages.length === 0} onClick={openExportDialog} className="sc-btn-primary">
             {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
             Export PDF ({sheetCount} {sheetCount === 1 ? 'sheet' : 'sheets'})
           </button>
@@ -1194,6 +1216,60 @@ export default function FlowStudioPage() {
             </div>
           </div>
           </div>
+        </div>
+      )}
+
+      {/* Ask file name before exporting PDF */}
+      {exportModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleExport(exportFileName);
+            }}
+            className="sc-card w-full max-w-md space-y-4 p-6"
+          >
+            <div>
+              <h2 className="text-base font-bold">Export PDF — File Name</h2>
+              <p className="mt-1 text-xs text-neutral-500">
+                Choose a name for your PDF ({sheetCount} {sheetCount === 1 ? 'sheet' : 'sheets'}).
+              </p>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-neutral-600 dark:text-neutral-400">
+                File Name
+              </label>
+              <div className="flex items-center gap-1.5">
+                <input
+                  autoFocus
+                  className="sc-input"
+                  value={exportFileName}
+                  onChange={(e) => setExportFileName(e.target.value)}
+                  placeholder="e.g., Physics-Lecture-07-4up"
+                />
+                <span className="shrink-0 text-xs font-mono text-neutral-500">.pdf</span>
+              </div>
+              <p className="mt-1.5 text-[11px] text-neutral-500">
+                Saves as:{' '}
+                <span className="font-mono font-medium text-neutral-900 dark:text-neutral-200">
+                  {sanitizeFileName(exportFileName.replace(/\.pdf$/i, '').trim() || 'studycraft-export')}.pdf
+                </span>
+              </p>
+            </div>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setExportModalOpen(false)}
+                className="sc-btn-secondary py-1.5 text-xs"
+              >
+                Cancel
+              </button>
+              <button type="submit" className="sc-btn-primary py-1.5 text-xs">
+                <Download className="h-3.5 w-3.5" />
+                Download PDF
+              </button>
+            </div>
+          </form>
         </div>
       )}
     </div>
