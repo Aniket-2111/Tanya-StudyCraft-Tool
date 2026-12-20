@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "STUDYCRAFT",
+    "slug": "studycraft",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "studycraft",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.studycraft.app",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#4F46E5"
+      },
+      "permissions": [
+        "POST_NOTIFICATIONS"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-notifications",
+        {
+          "color": "#4F46E5"
+        }
+      ]
+    ],
+    "extra": {
+      "privacyPolicy": "Local-first, zero student database. Optional AI requires explicit user consent."
+    }
+  }
+}

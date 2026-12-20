@@ -1,0 +1,17 @@
+{
+  "name": "@studycraft/pdf-engine",
+  "version": "1.0.0",
+  "private": true,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@studycraft/shared": "*",
+    "pdf-lib": "^1.17.1"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

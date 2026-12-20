@@ -1,0 +1,31 @@
+{
+  "name": "studycraft-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "STUDYCRAFT — Free, privacy-first, local-first student learning platform (Web + Android)",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=@studycraft/web",
+    "dev:web": "npm run dev --workspace=@studycraft/web",
+    "dev:mobile": "npm run start --workspace=@studycraft/mobile",
+    "build": "npm run build --workspace=@studycraft/web",
+    "build:web": "npm run build --workspace=@studycraft/web",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:web": "npm run test --workspace=@studycraft/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspace=@studycraft/web",
+    "audit:security": "node scripts/security-audit.mjs",
+    "verify": "npm run typecheck && npm run test && npm run audit:security && npm run build:web"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
